@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Adventure Book</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Indie+Flower&family=Special+Elite&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+  input,textarea{user-select:text;-webkit-user-select:text}
+  body{
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 45%,#634621 0%,#352311 55%,#1f140a 100%);
+    font-family:'Special Elite',monospace;overflow:hidden;padding:12px;
+  }
+
+  .book-container{
+    width:min(900px, 95vw, 125vh);
+    display:flex;justify-content:center;align-items:center;
+    filter:drop-shadow(0 18px 36px rgba(15,8,2,.65));
+  }
+
+  /* Hardcover Front & Back */
+  .page-cover{
+    background:radial-gradient(rgba(255,226,138,.07) 1px,transparent 0),linear-gradient(145deg,#5a3b22,#382212);
+    background-size:6px 6px,100% 100%;
+    box-shadow:inset 0 0 28px rgba(0,0,0,.6);
+    overflow:hidden;
+  }
+  .cover-layout{display:flex;width:100%;height:100%}
+  .spine{
+    width:13%;height:100%;background:linear-gradient(90deg,#8a2219,#b83227,#8a2219);
+    border-right:2px solid #24150e;position:relative;display:flex;flex-direction:column;
+    justify-content:space-between;align-items:center;padding:14% 0;
+  }
+  .eyelet{width:10px;height:10px;border-radius:50%;background:#23140d;border:2px solid #f2c95c;z-index:2}
+  .lace{
+    position:absolute;top:16%;bottom:16%;left:50%;width:4px;transform:translateX(-50%);
+    background:repeating-linear-gradient(45deg,#664126,#664126 3px,#361f12 3px,#361f12 6px);
+  }
+  .bow{position:absolute;top:50%;left:45%;transform:translateY(-50%);width:44px;height:34px;z-index:4}
+
+  .frame-wrap{flex:1;padding:6%;display:flex}
+  .gold-frame{
+    flex:1;border:2px solid rgba(242,201,92,.88);outline:1px solid rgba(242,201,92,.48);outline-offset:-4px;
+    padding:8% 4%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  }
+  .title{
+    font-family:'Cinzel',serif;font-weight:900;text-align:center;line-height:1.05;letter-spacing:1px;
+    text-shadow:1.5px 1.5px 0 #1f120b;
+  }
+  .l1{font-size:clamp(.95rem,2.3vw,1.9rem);display:block}
+  .l2{font-size:clamp(.8rem,1.9vw,1.6rem);display:block;margin:2px 0}
+  .l3{font-size:clamp(1rem,2.5vw,2.1rem);display:block}
+  .g{color:#f5c84c}.r{color:#d94b3b}.t{color:#66a897}.c{color:#faebbf}.o{color:#e88c38}
+  .globe{
+    width:clamp(32px,5.5vw,56px);height:clamp(32px,5.5vw,56px);border-radius:50%;
+    background:radial-gradient(#fdf5d7,#d9c184);border:2px solid #f2c95c;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .hint{font-family:'Special Elite',monospace;font-size:clamp(.55rem,1vw,.72rem);color:#f7e2a4;letter-spacing:1px;text-transform:uppercase}
+
+  /* Inner Sun-Kissed Vintage Yellow Parchment Pages */
+  .my-page{
+    background:
+      radial-gradient(rgba(176,132,42,.18) 1px,transparent 1px),
+      linear-gradient(135deg,#fdf4d4 0%,#f6e4a8 58%,#eed58d 100%);
+    background-size:14px 14px,100% 100%;
+    border:1px solid #d4b468;
+    box-shadow:inset 0 0 22px rgba(168,124,38,.14);
+    overflow:hidden;
+  }
+  .page-inner{
+    width:100%;height:100%;padding:clamp(8px,3.2%,16px);display:flex;flex-direction:column;
+  }
+
+  .hdr{
+    display:flex;justify-content:space-between;align-items:center;gap:4px;
+    border-bottom:1.5px dashed #cfa853;padding-bottom:4px;margin-bottom:6px;flex-shrink:0;
+  }
+  .hdr h2{
+    font-family:'Indie Flower',cursive;font-size:clamp(.9rem,1.8vw,1.25rem);color:#261a0e;
+    text-shadow:.35px 0 0 #261a0e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .pills{display:flex;gap:3px;flex-shrink:0}
+  .pill{
+    font-family:'Special Elite',monospace;background:rgba(184,136,36,.16);border:1px solid #c49c49;color:#2b1d12;
+    padding:3px 6px 2px;border-radius:4px;font-size:clamp(.48rem,.9vw,.64rem);cursor:pointer;
+  }
+  .pill.active{background:#b83227;color:#fff;border-color:#b83227}
+  .pill-nav{background:#472d19;color:#fdf0c4;border-color:#472d19}
+  .pill-add{background:#c99227;color:#fffdf5;border-color:#a67418}
+
+  /* Subtle Corner Delete Button on Cards */
+  .card-del-btn{
+    position:absolute;top:4px;right:4px;width:21px;height:21px;border-radius:50%;
+    background:rgba(184,50,39,.9);color:#fff;border:1.5px solid #fffdf7;
+    font-family:'Special Elite',monospace;font-size:.75rem;line-height:1;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    opacity:0;transition:opacity .2s ease, transform .2s ease, background .2s ease;
+    z-index:20;box-shadow:0 2px 5px rgba(0,0,0,.35);
+  }
+  .card-del-btn:hover{background:#8a1d14;transform:scale(1.12)}
+  .instax:hover .card-del-btn,
+  .slot:hover .card-del-btn{opacity:1}
+  @media (hover: none){
+    .card-del-btn{opacity:.85}
+  }
+
+  /* Instax Thumbnail Grid (Table of Contents: 4 per Page) with Tilt + Enlarge Hover */
+  .grid{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
+    gap:clamp(8px,1.6vw,12px);flex:1;min-height:0;min-width:0;padding:8px 6px;overflow:visible;
+  }
+  .instax{
+    background:linear-gradient(180deg,#fffef9 0%,#fcf6e3 100%);
+    padding:6px 6px 8px;border-radius:2px;box-shadow:0 3px 9px rgba(72,48,14,.24);
+    border:1px solid #e6cf8f;cursor:pointer;text-align:center;position:relative;z-index:1;
+    display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;
+    transition:transform .26s cubic-bezier(.22,1,.36,1), box-shadow .26s ease, border-color .26s ease;
+    will-change:transform;
+  }
+  .instax:nth-child(odd){transform:rotate(-1.4deg)}
+  .instax:nth-child(even){transform:rotate(1.4deg)}
+  .instax:nth-child(odd):hover{
+    transform:scale(1.07) rotate(2.8deg) translateY(-3px);
+    box-shadow:0 12px 24px rgba(64,42,10,.36);
+    border-color:#dfb03b;
+    z-index:15;
+  }
+  .instax:nth-child(even):hover{
+    transform:scale(1.07) rotate(-2.8deg) translateY(-3px);
+    box-shadow:0 12px 24px rgba(64,42,10,.36);
+    border-color:#dfb03b;
+    z-index:15;
+  }
+  .instax img{
+    flex:1;min-height:0;width:100%;object-fit:cover;display:block;
+    border:1px solid rgba(72,48,14,.12);
+  }
+  .instax-main{
+    font-family:'Indie Flower',cursive;font-size:clamp(.68rem,1.25vw,.95rem);color:#1f160c;
+    text-shadow:.3px 0 0 #1f160c;margin-top:5px;line-height:1.08;flex-shrink:0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .instax-sub{font-family:'Special Elite',monospace;font-size:clamp(.48rem,.82vw,.62rem);color:#664e2b;margin-top:2px;flex-shrink:0}
+
+  /* 4 Instax Photos per Page (2x2 Grid = 8 Photos per 2-Page Spread) */
+  .photo-stack{
+    flex:1;min-height:0;min-width:0;display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
+    gap:clamp(8px,1.6%,12px);padding:4px 2px;
+  }
+  .slot{
+    background:linear-gradient(180deg,#fffef9 0%,#fcf6e4 100%);
+    padding:6px 6px 0 6px;
+    box-shadow:0 3px 10px rgba(64,42,12,.25), 0 1px 2px rgba(64,42,12,.15);
+    border:1px solid #e6d298;
+    border-radius:2px;
+    display:flex;flex-direction:column;
+    height:100%;min-height:0;min-width:0;cursor:zoom-in;text-align:center;position:relative;
+    transition:transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease, border-color .22s ease;
+    will-change:transform;
+  }
+  .slot:nth-child(odd){transform:rotate(-.75deg)}
+  .slot:nth-child(even){transform:rotate(.75deg)}
+  .slot:hover{
+    transform:scale(1.04) rotate(0deg);
+    box-shadow:0 10px 20px rgba(64,42,12,.34);
+    border-color:#dfb03b;
+    z-index:8;
+  }
+  .slot-img-wrap{
+    flex:1;min-height:0;width:100%;overflow:hidden;background:#efe2be;
+    border:1px solid rgba(72,48,14,.16);
+    box-shadow:inset 0 1px 4px rgba(0,0,0,.2);
+  }
+  .slot-img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+
+  /* Classic Instax Bottom Chin (clean warm white when no caption, handwritten when caption is added) */
+  .instax-chin{
+    height:clamp(20px,3.2vh,28px);flex-shrink:0;width:100%;min-width:0;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;padding:0 4px;
+  }
+  .note{
+    font-family:'Indie Flower',cursive;font-size:clamp(.62rem,1.05vw,.84rem);color:#1f160c;
+    text-shadow:.2px 0 0 #1f160c;line-height:1.05;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+  }
+
+  /* Dashed Square Border "Add Photo" / "Add Event" Box */
+  .add-slot{
+    height:100%;min-height:0;min-width:0;border:2px dashed #c49a3c;border-radius:6px;
+    background:rgba(255,252,235,.55);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:4px;cursor:pointer;
+    color:#593e18;transition:background .2s,border-color .2s,transform .2s;
+  }
+  .add-slot:hover{background:rgba(255,252,235,.9);border-color:#9e731e;transform:scale(1.03)}
+  .add-slot svg{width:clamp(22px,3.2vw,32px);height:clamp(22px,3.2vw,32px);stroke:#593e18;fill:none;stroke-width:1.8}
+  .add-slot span{font-family:'Indie Flower',cursive;font-size:clamp(.78rem,1.3vw,1rem);text-shadow:.25px 0 0 #593e18}
+
+  /* End-of-Event Return to TOC Page */
+  .toc-return-box{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;gap:10px;color:#1f160c;
+  }
+  .toc-return-box p{font-family:'Indie Flower',cursive;font-size:clamp(1.1rem,2.1vw,1.55rem);text-shadow:.35px 0 0 #1f160c}
+  .toc-btn{
+    font-family:'Special Elite',monospace;background:#472d19;color:#fdf0c4;border:1px solid #f2c95c;padding:7px 14px 5px;
+    border-radius:6px;font-size:.74rem;cursor:pointer;
+  }
+  .del-event-btn{
+    font-family:'Special Elite',monospace;background:transparent;color:#9e2a20;border:1px dashed #b83227;
+    padding:6px 12px 4px;border-radius:6px;font-size:.68rem;cursor:pointer;margin-top:6px;
+    transition:background .2s,color .2s;
+  }
+  .del-event-btn:hover{background:#b83227;color:#fff}
+
+  .ftr{
+    font-family:'Special Elite',monospace;margin-top:4px;padding-top:4px;border-top:1.5px dashed #cfa853;
+    display:flex;justify-content:space-between;font-size:clamp(.48rem,.88vw,.62rem);color:#664e2b;flex-shrink:0;
+  }
+
+  /* Bottom Navigation Bar - Hidden on Cover Page */
+  .bar{
+    margin-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;
+    opacity:0;pointer-events:none;transition:opacity .3s ease;
+  }
+  .bar.show{opacity:1;pointer-events:auto}
+  .btn{
+    font-family:'Special Elite',monospace;background:rgba(253,240,196,.14);border:1px solid rgba(242,201,92,.75);color:#fdf0c4;
+    padding:7px 12px 5px;border-radius:6px;font-size:.74rem;cursor:pointer;
+    transition:background .2s ease;
+  }
+  .btn:hover{background:rgba(242,201,92,.26)}
+
+  /* Shared Translucent Overlay */
+  .overlay-modal{
+    position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
+    background:rgba(28, 19, 10, 0.6);backdrop-filter:blur(2px);padding:16px;
+  }
+  .overlay-modal.active{display:flex}
+
+  /* Fullscreen Instax Photo Card */
+  .modal-card{
+    background:linear-gradient(180deg,#fffef9 0%,#fcf4dc 100%);
+    padding:12px 12px 16px;border-radius:3px;border:1.5px solid #e6cd8a;
+    box-shadow:0 24px 55px rgba(0,0,0,.78);max-width:min(88vw, 760px);max-height:90vh;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .modal-card img{
+    max-width:100%;max-height:62vh;object-fit:contain;
+    border:1px solid rgba(72,48,14,.18);box-shadow:inset 0 1px 4px rgba(0,0,0,.2);
+  }
+  .modal-caption{
+    font-family:'Indie Flower',cursive;font-size:clamp(1.15rem,2.3vw,1.55rem);color:#1f160c;
+    text-shadow:.3px 0 0 #1f160c;margin-top:10px;text-align:center;min-height:18px;
+  }
+  .modal-caption:empty{margin-top:8px;min-height:10px}
+  .caption-edit-row{
+    display:none;width:100%;max-width:440px;margin-top:10px;gap:6px;align-items:center;
+  }
+  .caption-edit-row.active{display:flex}
+  .caption-edit-row input{
+    flex:1;min-width:0;font-family:'Indie Flower',cursive;font-size:1.1rem;
+    padding:5px 10px;border-radius:5px;border:1.5px solid #cfa853;background:#fff;color:#1f160c;outline:none;
+  }
+  .caption-edit-row input:focus{border-color:#b83227}
+  .modal-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+  .min-btn{
+    font-family:'Special Elite',monospace;background:#472d19;color:#fdf0c4;border:1px solid #f2c95c;
+    padding:6px 14px 4px;border-radius:5px;font-size:.74rem;cursor:pointer;
+  }
+  .edit-btn{
+    font-family:'Special Elite',monospace;background:#c99227;color:#fffdf5;border:1px solid #a67418;
+    padding:6px 12px 4px;border-radius:5px;font-size:.74rem;cursor:pointer;
+  }
+  .edit-btn:hover{background:#ab7a1c}
+  .del-btn{
+    font-family:'Special Elite',monospace;background:#b83227;color:#fff;border:1px solid #8a2219;
+    padding:6px 14px 4px;border-radius:5px;font-size:.74rem;cursor:pointer;
+  }
+  .del-btn:hover{background:#96241b}
+
+  /* Create New Event & Confirm Modal Form */
+  .event-form-card{
+    background:linear-gradient(135deg,#fdf5d6 0%,#f5e09b 100%);
+    padding:20px 22px;border-radius:8px;border:2px solid #cfa546;
+    box-shadow:0 20px 50px rgba(0,0,0,.75);width:min(92vw, 420px);
+    color:#2b1d12;display:flex;flex-direction:column;gap:12px;
+  }
+  .event-form-card h3{
+    font-family:'Indie Flower',cursive;font-size:1.6rem;text-align:center;
+    color:#1f160c;text-shadow:.35px 0 0 #1f160c;border-bottom:1.5px dashed #cfa853;padding-bottom:6px;
+  }
+  .confirm-msg{font-size:.82rem;line-height:1.45;text-align:center;color:#3d2b18}
+  .field{display:flex;flex-direction:column;gap:4px}
+  .field label{font-size:.72rem;color:#593e18;letter-spacing:.5px}
+  .field input[type="text"],.field input[type="date"]{
+    font-family:'Special Elite',monospace;padding:8px 10px;border-radius:5px;
+    border:1.5px solid #cfa853;background:#fffef8;color:#1f160c;font-size:.85rem;outline:none;
+  }
+  .field input:focus{border-color:#b83227}
+  .file-drop{
+    border:2px dashed #c49a3c;border-radius:6px;padding:12px;text-align:center;
+    background:rgba(255,253,242,.72);cursor:pointer;font-size:.75rem;color:#593e18;
+  }
+  .file-drop:hover{background:#fffef8;border-color:#9e731e}
+  .file-count{margin-top:4px;font-family:'Indie Flower',cursive;font-size:1rem;color:#b83227}
+  .form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+  .btn-cancel{
+    font-family:'Special Elite',monospace;background:transparent;border:1px solid #9e7a34;color:#4f3924;
+    padding:7px 12px 5px;border-radius:5px;font-size:.74rem;cursor:pointer;
+  }
+  .btn-save{
+    font-family:'Special Elite',monospace;background:#b83227;border:1px solid #8a2219;color:#fff;
+    padding:7px 14px 5px;border-radius:5px;font-size:.74rem;cursor:pointer;
+  }
+
+  /* Upload / Delete Progress Overlay */
+  .loading-box{
+    background:linear-gradient(135deg,#fdf5d6 0%,#f5e09b 100%);
+    padding:18px 26px;border-radius:8px;border:2px solid #cfa546;
+    box-shadow:0 16px 40px rgba(0,0,0,.7);text-align:center;color:#2b1d12;
+  }
+  .loading-box p{font-family:'Indie Flower',cursive;font-size:1.35rem;text-shadow:.3px 0 0 #1f160c}
+  .loading-sub{font-size:.72rem;color:#664e2b;margin-top:4px}
+</style>
+</head>
+<body>
+
+<div class="book-container" id="bookContainer"></div>
+
+<div class="bar" id="bar">
+  <button class="btn" onclick="goToPage(0)">&#8592; Cover</button>
+  <button class="btn" onclick="goToPage(1)">Table of Contents</button>
+  <button class="btn" onclick="openNewEventModal()">+ New Event</button>
+  <button class="btn" onclick="pageFlip && pageFlip.flipPrev()">&#10094; Prev</button>
+  <button class="btn" onclick="pageFlip && pageFlip.flipNext()">Next &#10095;</button>
+</div>
+
+<input type="file" id="addPhotoInput" accept="image/*" multiple hidden>
+
+<!-- Fullscreen Instax Photo Modal -->
+<div class="overlay-modal" id="photoModal" onclick="minimizePhoto()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <img id="modalImg" src="" alt="">
+    <div class="modal-caption" id="modalCap"></div>
+    <form class="caption-edit-row" id="captionEditForm">
+      <input type="text" id="captionInput" placeholder="Write a note (leave blank for none)...">
+      <button type="submit" class="btn-save">Save</button>
+      <button type="button" class="btn-cancel" onclick="cancelEditCaption()">Cancel</button>
+    </form>
+    <div class="modal-actions">
+      <button class="min-btn" onclick="minimizePhoto()">&#10530; Minimize</button>
+      <button class="edit-btn" onclick="startEditCaption()">&#9998; Edit Caption</button>
+      <button class="del-btn" onclick="deleteCurrentModalPhoto()">&#128465; Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create New Event Modal -->
+<div class="overlay-modal" id="newEventModal" onclick="closeNewEventModal()">
+  <form class="event-form-card" id="newEventForm" onclick="event.stopPropagation()">
+    <h3>New Adventure</h3>
+    <div class="field">
+      <label for="evNameInput">EVENT NAME</label>
+      <input type="text" id="evNameInput" placeholder="e.g., Tagaytay Roadtrip" required>
+    </div>
+    <div class="field">
+      <label for="evDateInput">EVENT DATE</label>
+      <input type="date" id="evDateInput" required>
+    </div>
+    <div class="field">
+      <label>PHOTOS (FIRST PHOTO BECOMES THE COVER)</label>
+      <div class="file-drop" onclick="document.getElementById('evPhotosInput').click()">
+        Click to select photos from your device
+        <div class="file-count" id="evFileCount">No photos selected yet</div>
+      </div>
+      <input type="file" id="evPhotosInput" accept="image/*" multiple hidden>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" onclick="closeNewEventModal()">Cancel</button>
+      <button type="submit" class="btn-save">Create Event &#8594;</button>
+    </div>
+  </form>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="overlay-modal" id="confirmModal" onclick="closeConfirmModal()">
+  <div class="event-form-card" onclick="event.stopPropagation()">
+    <h3 id="confirmTitle">Delete Memory?</h3>
+    <p class="confirm-msg" id="confirmMsg"></p>
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" onclick="closeConfirmModal()">Cancel</button>
+      <button type="button" class="btn-save" id="confirmOkBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Uploading / Loading Overlay -->
+<div class="overlay-modal" id="loadingModal">
+  <div class="loading-box">
+    <p id="loadingTitle">Saving to Our Adventure Book...</p>
+    <div class="loading-sub" id="loadingSub">Please wait</div>
+  </div>
+</div>
+
+<script>
+// === CLOUDINARY & FIREBASE CONFIGURATION ===
+const CLOUDINARY_CLOUD_NAME = "ginppjl1";
+const CLOUDINARY_PRESET = "adventure_book";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCQwGE4zZZW0JbuW8GdwBDRV8MeGMdleXA",
+  authDomain: "our-adventure-book-487b5.firebaseapp.com",
+  projectId: "our-adventure-book-487b5",
+  storageBucket: "our-adventure-book-487b5.firebasestorage.app",
+  messagingSenderId: "558223498258",
+  appId: "1:558223498258:web:99ffcce4bde2de25ad8ccb"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const eventsCol = db.collection("events");
+
+const TOC_PER_PAGE = 4;
+const FALLBACK_COVER = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600";
+
+let data = [];
+let sort = 'date';
+let activeEventId = null;
+let pageFlip = null;
+let currentModalPhoto = null;
+let pendingConfirmFn = null;
+
+const bookContainer = document.getElementById('bookContainer');
+const bar = document.getElementById('bar');
+const addPhotoInput = document.getElementById('addPhotoInput');
+const evPhotosInput = document.getElementById('evPhotosInput');
+
+function showLoading(title, sub = "Please wait") {
+  document.getElementById('loadingTitle').textContent = title;
+  document.getElementById('loadingSub').textContent = sub;
+  document.getElementById('loadingModal').classList.add('active');
+}
+
+function hideLoading() {
+  document.getElementById('loadingModal').classList.remove('active');
+}
+
+function openConfirmModal(title, message, onConfirm) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = message;
+  pendingConfirmFn = onConfirm;
+  document.getElementById('confirmModal').classList.add('active');
+}
+
+function closeConfirmModal() {
+  pendingConfirmFn = null;
+  document.getElementById('confirmModal').classList.remove('active');
+}
+
+document.getElementById('confirmOkBtn').addEventListener('click', () => {
+  const fn = pendingConfirmFn;
+  closeConfirmModal();
+  if (fn) fn();
+});
+
+async function uploadToCloudinary(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", CLOUDINARY_PRESET);
+
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+    method: "POST",
+    body: formData
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error("Cloudinary upload failed: " + errText);
+  }
+  const json = await res.json();
+  return json.secure_url.replace("/upload/", "/upload/f_auto,q_auto/");
+}
+
+function getTocPageCount() {
+  const totalTocItems = data.length + 1;
+  const raw = Math.max(1, Math.ceil(totalTocItems / TOC_PER_PAGE));
+  return raw % 2 === 0 ? raw : raw + 1;
+}
+
+function formatDateLabel(isoDate) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase();
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+
+function buildBook(startPage = 0, flipToAfter = null) {
+  if (pageFlip) {
+    try { pageFlip.destroy(); } catch (e) {}
+    pageFlip = null;
+  }
+
+  bookContainer.innerHTML = '';
+  const container = document.createElement('div');
+  container.id = 'flipbook';
+  bookContainer.appendChild(container);
+
+  const sorted = [...data].sort((a,b) => sort === 'date' ? new Date(b.date) - new Date(a.date) : a.event.localeCompare(b.event));
+  const tocItems = [...sorted, { isAddEvent: true }];
+  const padThumb = getTocPageCount();
+
+  // 1. FRONT COVER (Page 0)
+  const coverEl = document.createElement('div');
+  coverEl.className = 'pf-page page-cover';
+  coverEl.dataset.density = 'hard';
+  coverEl.innerHTML = `
+    <div class="cover-layout">
+      <div class="spine">
+        <div class="eyelet"></div><div class="lace"></div>
+        <svg class="bow" viewBox="0 0 80 60">
+          <path d="M12,30 C-2,12 28,8 16,30 C28,52 -2,48 12,30 Z" fill="none" stroke="#4a2c18" stroke-width="4.5"/>
+          <path d="M14,30 C32,14 56,16 42,30 C56,44 32,46 14,30 Z" fill="none" stroke="#5e3a24" stroke-width="4.5"/>
+          <path d="M14,30 L48,48 M14,30 L45,14" stroke="#4a2c18" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="14" cy="30" r="4.5" fill="#3a2214"/>
+        </svg>
+        <div class="eyelet"></div>
+      </div>
+      <div class="frame-wrap">
+        <div class="gold-frame">
+          <div class="title">
+            <span class="l1"><span class="g">O</span><span class="r">U</span><span class="t">R</span></span>
+            <span class="l2"><span class="c">A</span><span class="g">D</span><span class="r">V</span><span class="t">E</span><span class="o">N</span><span class="c">T</span><span class="g">U</span><span class="r">R</span><span class="t">E</span></span>
+            <span class="l3"><span class="r">B</span><span class="g">O</span><span class="c">O</span><span class="t">K</span></span>
+          </div>
+          <div class="globe">
+            <svg width="75%" height="75%" viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="26" fill="#f5e9c6" stroke="#6b5335" stroke-width="2"/>
+              <path d="M16,22 Q26,14 36,20 T50,26 Q44,38 34,36 T18,42 Z" fill="#8b9a6b"/>
+              <path d="M24,42 Q34,46 44,40 L40,52 Q28,54 24,42 Z" fill="#8b9a6b"/>
+            </svg>
+          </div>
+          <div class="hint">Drag or Tap to Open</div>
+        </div>
+      </div>
+    </div>`;
+  container.appendChild(coverEl);
+
+  // 2. TABLE OF CONTENTS (4 Items per Page = 8 per Spread + "+ Add Event" card at end)
+  for (let p = 0; p < padThumb; p++) {
+    const items = tocItems.slice(p * TOC_PER_PAGE, p * TOC_PER_PAGE + TOC_PER_PAGE);
+    const pg = document.createElement('div');
+    pg.className = 'pf-page my-page';
+    const isLeft = p % 2 === 0;
+    pg.innerHTML = `
+      <div class="page-inner">
+        <div class="hdr">
+          ${isLeft ? `
+            <button class="pill pill-nav stop-flip" onclick="goToPage(0)">&#8592; Cover</button>
+            <div class="pills">
+              <button class="pill stop-flip ${sort==='date'?'active':''}" onclick="changeSort('date')">By Date</button>
+              <button class="pill stop-flip ${sort==='event'?'active':''}" onclick="changeSort('event')">By Event</button>
+            </div>
+          ` : `
+            <h2>${sort==='date'?'Moments by Date':'Moments by Event'}</h2>
+            <button class="pill pill-add stop-flip" onclick="openNewEventModal()">+ Event</button>
+          `}
+        </div>
+        <div class="grid">
+          ${items.map(i => i.isAddEvent ? `
+            <div class="add-slot stop-flip" onclick="openNewEventModal()">
+              <svg viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+                <line x1="12" y1="13" x2="12" y2="19"/>
+                <line x1="9" y1="16" x2="15" y2="16"/>
+              </svg>
+              <span>+ Add Event</span>
+            </div>
+          ` : `
+            <div class="instax stop-flip" onclick="openEvent('${i.id}')">
+              <button class="card-del-btn stop-flip" title="Delete Event" onclick="event.stopPropagation(); confirmDeleteEvent('${i.id}')">&times;</button>
+              <img src="${i.cover}" alt="${escapeHtml(i.event)}" loading="lazy">
+              <div class="instax-main">${escapeHtml(i.event)}</div>
+              <div class="instax-sub">${escapeHtml(i.dLabel)}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="ftr"><span>TABLE OF CONTENTS</span><span>PAGE ${p + 1}</span></div>
+      </div>`;
+    container.appendChild(pg);
+  }
+
+  // 3. ONLY THE SELECTED EVENT'S PHOTO PAGES (4 Instax photos per page = 8 per 2-page spread)
+  if (activeEventId !== null) {
+    const ev = data.find(x => x.id === activeEventId);
+    if (ev) {
+      const photos = Array.isArray(ev.photos) ? ev.photos : [];
+      const items = [...photos, { isAdd: true }];
+      const perPage = 4;
+      const evPagesCount = Math.ceil(items.length / perPage);
+      const padEv = evPagesCount % 2 === 0 ? evPagesCount : evPagesCount + 1;
+
+      for (let p = 0; p < padEv; p++) {
+        const quad = items.slice(p * perPage, p * perPage + perPage);
+        const pg = document.createElement('div');
+        pg.className = 'pf-page my-page';
+        const isLeft = p % 2 === 0;
+
+        const renderSlot = (item, offset) => {
+          if (!item) return '<div></div>';
+          if (item.isAdd) {
+            return `
+              <div class="add-slot stop-flip" onclick="triggerAddPhoto()">
+                <svg viewBox="0 0 24 24">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="3.5"/>
+                  <path d="M12 11.2v3.6M10.2 13h3.6" stroke-width="1.6"/>
+                </svg>
+                <span>+ Add Photo</span>
+              </div>`;
+          }
+          const globalIdx = p * perPage + offset;
+          const safeNote = escapeHtml((item.note || '').trim());
+          return `
+            <div class="slot stop-flip" onclick="openFullPhoto('${ev.id}', ${globalIdx})">
+              <button class="card-del-btn stop-flip" title="Delete Photo" onclick="event.stopPropagation(); confirmDeletePhoto('${ev.id}', ${globalIdx})">&times;</button>
+              <div class="slot-img-wrap">
+                <img src="${item.url}" alt="${safeNote || escapeHtml(ev.event)}" loading="lazy">
+              </div>
+              <div class="instax-chin">
+                ${safeNote ? `<div class="note">${safeNote}</div>` : ''}
+              </div>
+            </div>`;
+        };
+
+        pg.innerHTML = `
+          <div class="page-inner">
+            <div class="hdr">
+              ${isLeft ? `<button class="pill pill-nav stop-flip" onclick="goToPage(1)">&#8592; Contents</button>` : ''}
+              <h2>${escapeHtml(ev.event)}</h2>
+              ${!isLeft ? `<span style="font-size:.6rem;color:#664e2b">${escapeHtml(ev.dLabel)}</span>` : ''}
+            </div>
+            <div class="photo-stack">
+              ${renderSlot(quad[0], 0)}
+              ${renderSlot(quad[1], 1)}
+              ${renderSlot(quad[2], 2)}
+              ${renderSlot(quad[3], 3)}
+            </div>
+            <div class="ftr"><span>${escapeHtml(ev.dLabel)}</span><span>PAGE ${p + 1} OF ${padEv}</span></div>
+          </div>`;
+        container.appendChild(pg);
+      }
+
+      // End-of-Event Page (waits for user to click Back to Table of Contents or Delete Event)
+      const returnPg = document.createElement('div');
+      returnPg.className = 'pf-page my-page';
+      returnPg.innerHTML = `
+        <div class="page-inner">
+          <div class="toc-return-box">
+            <p>End of "${escapeHtml(ev.event)}"</p>
+            <button class="toc-btn stop-flip" onclick="goToPage(1)">&#8592; Back to Table of Contents</button>
+            <button class="del-event-btn stop-flip" onclick="confirmDeleteEvent('${ev.id}')">&#128465; Delete This Event</button>
+          </div>
+        </div>`;
+      container.appendChild(returnPg);
+    }
+  }
+
+  // 4. BACK COVER
+  const backEl = document.createElement('div');
+  backEl.className = 'pf-page page-cover';
+  backEl.dataset.density = 'hard';
+  backEl.innerHTML = `
+    <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#f7e2a4;font-family:'Indie Flower',cursive;font-size:1.55rem;text-align:center;padding:20px;line-height:1.35;">
+      "Thanks for the adventure —<br>now go have a new one!"
+    </div>`;
+  container.appendChild(backEl);
+
+  container.querySelectorAll('.stop-flip').forEach(el => {
+    ['mousedown', 'touchstart', 'pointerdown'].forEach(evt => {
+      el.addEventListener(evt, e => e.stopPropagation());
+    });
+  });
+
+  pageFlip = new St.PageFlip(container, {
+    width: 440,
+    height: 550,
+    size: 'stretch',
+    minWidth: 160,
+    maxWidth: 460,
+    minHeight: 200,
+    maxHeight: 575,
+    showCover: true,
+    usePortrait: false,
+    flippingTime: 750,
+    maxShadowOpacity: 0.45,
+    mobileScrollSupport: false
+  });
+
+  pageFlip.loadFromHTML(container.querySelectorAll('.pf-page'));
+
+  pageFlip.on('flip', (e) => {
+    bar.classList.toggle('show', e.data > 0);
+  });
+
+  const maxIdx = container.querySelectorAll('.pf-page').length - 1;
+  const safeStart = Math.min(Math.max(0, startPage), maxIdx);
+  if (safeStart > 0) pageFlip.turnToPage(safeStart);
+  bar.classList.toggle('show', safeStart > 0);
+
+  if (flipToAfter !== null) {
+    setTimeout(() => {
+      if (pageFlip) pageFlip.flip(flipToAfter);
+    }, 100);
+  }
+}
+
+function goToPage(idx) {
+  if (pageFlip) pageFlip.flip(idx);
+}
+
+function openEvent(id) {
+  const currentTocPage = pageFlip ? pageFlip.getCurrentPageIndex() : 1;
+  activeEventId = id;
+  const eventStartPage = 1 + getTocPageCount();
+  buildBook(currentTocPage, eventStartPage);
+}
+
+function changeSort(mode) {
+  sort = mode;
+  buildBook(1);
+}
+
+/* Create New Event -> Upload to Cloudinary -> Save to Firestore (blank captions by default) */
+function openNewEventModal() {
+  document.getElementById('newEventForm').reset();
+  document.getElementById('evDateInput').value = new Date().toISOString().split('T')[0];
+  document.getElementById('evFileCount').textContent = 'No photos selected yet';
+  document.getElementById('newEventModal').classList.add('active');
+}
+
+function closeNewEventModal() {
+  document.getElementById('newEventModal').classList.remove('active');
+}
+
+evPhotosInput.addEventListener('change', () => {
+  const count = evPhotosInput.files.length;
+  document.getElementById('evFileCount').textContent =
+    count === 0 ? 'No photos selected yet' : `${count} ${count === 1 ? 'photo' : 'photos'} selected`;
+});
+
+document.getElementById('newEventForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = document.getElementById('evNameInput').value.trim();
+  const dateVal = document.getElementById('evDateInput').value;
+  if (!name || !dateVal) return;
+
+  const files = Array.from(evPhotosInput.files);
+  closeNewEventModal();
+  showLoading("Creating your adventure...", files.length ? `Uploading 0 of ${files.length} photos` : "Saving to database");
+
+  try {
+    const uploadedPhotos = [];
+    for (let i = 0; i < files.length; i++) {
+      showLoading("Uploading photos...", `Photo ${i + 1} of ${files.length}`);
+      const url = await uploadToCloudinary(files[i]);
+      uploadedPhotos.push({ url, note: "" });
+    }
+
+    showLoading("Saving adventure...", "Writing to cloud database");
+    const newDocData = {
+      event: name,
+      date: dateVal,
+      dLabel: formatDateLabel(dateVal),
+      cover: uploadedPhotos.length > 0 ? uploadedPhotos[0].url : FALLBACK_COVER,
+      photos: uploadedPhotos,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    const docRef = await eventsCol.add(newDocData);
+    data.unshift({ id: docRef.id, ...newDocData });
+
+    hideLoading();
+    activeEventId = docRef.id;
+    const eventStartPage = 1 + getTocPageCount();
+    buildBook(1, eventStartPage);
+  } catch (err) {
+    hideLoading();
+    console.error(err);
+    alert("Could not save event. Check your internet connection or Firebase rules.\n\nDetails: " + err.message);
+  }
+});
+
+/* Add Photo inside Existing Event -> Upload to Cloudinary -> Update Firestore (blank captions by default) */
+function triggerAddPhoto() {
+  addPhotoInput.click();
+}
+
+addPhotoInput.addEventListener('change', async (e) => {
+  const files = Array.from(e.target.files);
+  if (!files.length || activeEventId === null) return;
+  const ev = data.find(x => x.id === activeEventId);
+  if (!ev) return;
+
+  addPhotoInput.value = '';
+  showLoading("Adding photos...", `Uploading 0 of ${files.length} photos`);
+
+  try {
+    const newPhotos = [];
+    for (let i = 0; i < files.length; i++) {
+      showLoading("Uploading photos...", `Photo ${i + 1} of ${files.length}`);
+      const url = await uploadToCloudinary(files[i]);
+      newPhotos.push({ url, note: "" });
+    }
+
+    const updatedPhotos = [...(ev.photos || []), ...newPhotos];
+    const updatedCover = (ev.cover === FALLBACK_COVER && newPhotos.length > 0) ? newPhotos[0].url : ev.cover;
+
+    showLoading("Saving photos...", "Updating adventure");
+    await eventsCol.doc(ev.id).update({
+      photos: updatedPhotos,
+      cover: updatedCover
+    });
+
+    ev.photos = updatedPhotos;
+    ev.cover = updatedCover;
+
+    hideLoading();
+    const curPage = pageFlip ? pageFlip.getCurrentPageIndex() : 1;
+    buildBook(curPage);
+  } catch (err) {
+    hideLoading();
+    console.error(err);
+    alert("Could not upload photo.\n\nDetails: " + err.message);
+  }
+});
+
+/* Delete Entire Event from Firestore */
+function confirmDeleteEvent(eventId) {
+  const ev = data.find(x => x.id === eventId);
+  if (!ev) return;
+  openConfirmModal(
+    `Delete "${ev.event}"?`,
+    "This will permanently remove this event and all its photo entries from your album database.",
+    async () => {
+      showLoading("Deleting adventure...", "Removing from database");
+      try {
+        await eventsCol.doc(eventId).delete();
+        data = data.filter(x => x.id !== eventId);
+        if (activeEventId === eventId) activeEventId = null;
+        hideLoading();
+        buildBook(1);
+      } catch (err) {
+        hideLoading();
+        console.error(err);
+        alert("Could not delete event.\n\nDetails: " + err.message);
+      }
+    }
+  );
+}
+
+/* Delete Individual Photo from Event in Firestore */
+function confirmDeletePhoto(eventId, photoIndex) {
+  const ev = data.find(x => x.id === eventId);
+  if (!ev || !Array.isArray(ev.photos) || !ev.photos[photoIndex]) return;
+  const photo = ev.photos[photoIndex];
+  const label = photo.note ? `"${photo.note}"` : "this photo";
+
+  openConfirmModal(
+    "Delete Photo?",
+    `Remove ${label} from "${ev.event}"? This will update your album database immediately.`,
+    async () => {
+      minimizePhoto();
+      showLoading("Deleting photo...", "Updating database");
+      try {
+        const updatedPhotos = ev.photos.filter((_, idx) => idx !== photoIndex);
+        let updatedCover = ev.cover;
+        if (ev.cover === photo.url) {
+          updatedCover = updatedPhotos.length > 0 ? updatedPhotos[0].url : FALLBACK_COVER;
+        }
+
+        await eventsCol.doc(eventId).update({
+          photos: updatedPhotos,
+          cover: updatedCover
+        });
+
+        ev.photos = updatedPhotos;
+        ev.cover = updatedCover;
+
+        const curPage = pageFlip ? pageFlip.getCurrentPageIndex() : 1;
+        hideLoading();
+        buildBook(curPage);
+      } catch (err) {
+        hideLoading();
+        console.error(err);
+        alert("Could not delete photo.\n\nDetails: " + err.message);
+      }
+    }
+  );
+}
+
+/* Fullscreen Photo Modal + Optional Caption Edit */
+function openFullPhoto(eventId, photoIndex) {
+  const ev = data.find(x => x.id === eventId);
+  if (!ev || !ev.photos || !ev.photos[photoIndex]) return;
+  const photo = ev.photos[photoIndex];
+  currentModalPhoto = { eventId, photoIndex };
+  document.getElementById('modalImg').src = photo.url;
+  document.getElementById('modalCap').textContent = (photo.note || '').trim();
+  cancelEditCaption();
+  document.getElementById('photoModal').classList.add('active');
+}
+
+function startEditCaption() {
+  if (!currentModalPhoto) return;
+  const ev = data.find(x => x.id === currentModalPhoto.eventId);
+  if (!ev || !ev.photos[currentModalPhoto.photoIndex]) return;
+  const input = document.getElementById('captionInput');
+  input.value = (ev.photos[currentModalPhoto.photoIndex].note || '').trim();
+  document.getElementById('captionEditForm').classList.add('active');
+  input.focus();
+  input.select();
+}
+
+function cancelEditCaption() {
+  document.getElementById('captionEditForm').classList.remove('active');
+}
+
+document.getElementById('captionEditForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!currentModalPhoto) return;
+  const { eventId, photoIndex } = currentModalPhoto;
+  const ev = data.find(x => x.id === eventId);
+  if (!ev || !ev.photos[photoIndex]) return;
+
+  const newNote = document.getElementById('captionInput').value.trim();
+  cancelEditCaption();
+  showLoading("Saving caption...", "Updating database");
+
+  try {
+    const updatedPhotos = ev.photos.map((p, idx) =>
+      idx === photoIndex ? { ...p, note: newNote } : p
+    );
+    await eventsCol.doc(eventId).update({ photos: updatedPhotos });
+    ev.photos = updatedPhotos;
+    document.getElementById('modalCap').textContent = newNote;
+
+    const curPage = pageFlip ? pageFlip.getCurrentPageIndex() : 1;
+    hideLoading();
+    buildBook(curPage);
+  } catch (err) {
+    hideLoading();
+    console.error(err);
+    alert("Could not save caption.\n\nDetails: " + err.message);
+  }
+});
+
+function deleteCurrentModalPhoto() {
+  if (!currentModalPhoto) return;
+  confirmDeletePhoto(currentModalPhoto.eventId, currentModalPhoto.photoIndex);
+}
+
+function minimizePhoto() {
+  currentModalPhoto = null;
+  cancelEditCaption();
+  document.getElementById('photoModal').classList.remove('active');
+}
+
+/* Initial Load from Firebase Firestore */
+async function initApp() {
+  showLoading("Opening Our Adventure Book...", "Loading saved memories");
+  try {
+    const snapshot = await eventsCol.get();
+    data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+  } catch (err) {
+    console.error("Error loading events:", err);
+    alert("Could not connect to Firebase Firestore. Check your Firestore rules.\n\nDetails: " + err.message);
+  } finally {
+    hideLoading();
+    buildBook(0);
+  }
+}
+
+window.addEventListener('load', initApp);
+</script>
+</body>
+</html>

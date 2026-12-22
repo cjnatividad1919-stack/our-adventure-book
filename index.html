@@ -137,10 +137,19 @@
     border-color:#dfb03b;
     z-index:15;
   }
-  .instax img{
-    flex:1;min-height:0;width:100%;object-fit:cover;display:block;
-    border:1px solid rgba(72,48,14,.12);
+
+  /* Slideshow Thumbnail Wrapper */
+  .instax-thumb-wrap{
+    position:relative;flex:1;min-height:0;width:100%;overflow:hidden;
+    background:#efe2be;border:1px solid rgba(72,48,14,.14);
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.16);
   }
+  .instax-thumb-wrap img{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+    opacity:0;transition:opacity .9s ease-in-out;
+  }
+  .instax-thumb-wrap img.active{opacity:1;z-index:1}
+
   .instax-main{
     font-family:'Indie Flower',cursive;font-size:clamp(.68rem,1.25vw,.95rem);color:#1f160c;
     text-shadow:.3px 0 0 #1f160c;margin-top:5px;line-height:1.08;flex-shrink:0;
@@ -180,7 +189,7 @@
   }
   .slot-img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
 
-  /* Classic Instax Bottom Chin (clean warm white when no caption, handwritten when caption is added) */
+  /* Classic Instax Bottom Chin */
   .instax-chin{
     height:clamp(20px,3.2vh,28px);flex-shrink:0;width:100%;min-width:0;overflow:hidden;
     display:flex;align-items:center;justify-content:center;padding:0 4px;
@@ -375,7 +384,7 @@
       <input type="date" id="evDateInput" required>
     </div>
     <div class="field">
-      <label>PHOTOS (FIRST PHOTO BECOMES THE COVER)</label>
+      <label>PHOTOS (AUTOMATICALLY CYCLES AS EVENT THUMBNAIL)</label>
       <div class="file-drop" onclick="document.getElementById('evPhotosInput').click()">
         Click to select photos from your device
         <div class="file-count" id="evFileCount">No photos selected yet</div>
@@ -428,6 +437,7 @@ const db = firebase.firestore();
 const eventsCol = db.collection("events");
 
 const TOC_PER_PAGE = 4;
+const MAX_SLIDESHOW_PHOTOS = 10;
 const FALLBACK_COVER = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600";
 
 let data = [];
@@ -436,6 +446,7 @@ let activeEventId = null;
 let pageFlip = null;
 let currentModalPhoto = null;
 let pendingConfirmFn = null;
+let slideshowTimer = null;
 
 const bookContainer = document.getElementById('bookContainer');
 const bar = document.getElementById('bar');
@@ -503,7 +514,36 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 }
 
+/* Start staggered crossfade slideshow on all Table of Contents thumbnails with 2+ photos */
+function startThumbnailSlideshow() {
+  if (slideshowTimer) {
+    clearInterval(slideshowTimer);
+    slideshowTimer = null;
+  }
+
+  let tick = 0;
+  slideshowTimer = setInterval(() => {
+    tick++;
+    const wraps = document.querySelectorAll('#flipbook .instax-slideshow');
+    wraps.forEach((wrap, idx) => {
+      if ((tick + idx) % 3 !== 0) return; // Staggered 3-second cycle per card
+      const imgs = wrap.querySelectorAll('img');
+      if (imgs.length < 2) return;
+      let cur = parseInt(wrap.dataset.slideIdx || '0', 10);
+      imgs[cur].classList.remove('active');
+      cur = (cur + 1) % imgs.length;
+      imgs[cur].classList.add('active');
+      wrap.dataset.slideIdx = String(cur);
+    });
+  }, 1100);
+}
+
 function buildBook(startPage = 0, flipToAfter = null) {
+  if (slideshowTimer) {
+    clearInterval(slideshowTimer);
+    slideshowTimer = null;
+  }
+
   if (pageFlip) {
     try { pageFlip.destroy(); } catch (e) {}
     pageFlip = null;
@@ -554,7 +594,7 @@ function buildBook(startPage = 0, flipToAfter = null) {
     </div>`;
   container.appendChild(coverEl);
 
-  // 2. TABLE OF CONTENTS (4 Items per Page = 8 per Spread + "+ Add Event" card at end)
+  // 2. TABLE OF CONTENTS (4 Items per Page = 8 per Spread + Slideshow Thumbnails)
   for (let p = 0; p < padThumb; p++) {
     const items = tocItems.slice(p * TOC_PER_PAGE, p * TOC_PER_PAGE + TOC_PER_PAGE);
     const pg = document.createElement('div');
@@ -575,26 +615,37 @@ function buildBook(startPage = 0, flipToAfter = null) {
           `}
         </div>
         <div class="grid">
-          ${items.map(i => i.isAddEvent ? `
-            <div class="add-slot stop-flip" onclick="openNewEventModal()">
-              <svg viewBox="0 0 24 24">
-                <rect x="3" y="4" width="18" height="18" rx="2"/>
-                <line x1="16" y1="2" x2="16" y2="6"/>
-                <line x1="8" y1="2" x2="8" y2="6"/>
-                <line x1="3" y1="10" x2="21" y2="10"/>
-                <line x1="12" y1="13" x2="12" y2="19"/>
-                <line x1="9" y1="16" x2="15" y2="16"/>
-              </svg>
-              <span>+ Add Event</span>
-            </div>
-          ` : `
-            <div class="instax stop-flip" onclick="openEvent('${i.id}')">
-              <button class="card-del-btn stop-flip" title="Delete Event" onclick="event.stopPropagation(); confirmDeleteEvent('${i.id}')">&times;</button>
-              <img src="${i.cover}" alt="${escapeHtml(i.event)}" loading="lazy">
-              <div class="instax-main">${escapeHtml(i.event)}</div>
-              <div class="instax-sub">${escapeHtml(i.dLabel)}</div>
-            </div>
-          `).join('')}
+          ${items.map(i => {
+            if (i.isAddEvent) {
+              return `
+                <div class="add-slot stop-flip" onclick="openNewEventModal()">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8" y1="2" x2="8" y2="6"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                    <line x1="12" y1="13" x2="12" y2="19"/>
+                    <line x1="9" y1="16" x2="15" y2="16"/>
+                  </svg>
+                  <span>+ Add Event</span>
+                </div>`;
+            }
+            const slideUrls = Array.isArray(i.photos) && i.photos.length > 0
+              ? i.photos.slice(0, MAX_SLIDESHOW_PHOTOS).map(ph => ph.url)
+              : [i.cover || FALLBACK_COVER];
+            const isSlideshow = slideUrls.length > 1;
+            return `
+              <div class="instax stop-flip" onclick="openEvent('${i.id}')">
+                <button class="card-del-btn stop-flip" title="Delete Event" onclick="event.stopPropagation(); confirmDeleteEvent('${i.id}')">&times;</button>
+                <div class="instax-thumb-wrap ${isSlideshow ? 'instax-slideshow' : ''}" data-slide-idx="0">
+                  ${slideUrls.map((url, sIdx) => `
+                    <img src="${url}" alt="${escapeHtml(i.event)}" class="${sIdx === 0 ? 'active' : ''}" loading="lazy">
+                  `).join('')}
+                </div>
+                <div class="instax-main">${escapeHtml(i.event)}</div>
+                <div class="instax-sub">${escapeHtml(i.dLabel)}</div>
+              </div>`;
+          }).join('')}
         </div>
         <div class="ftr"><span>TABLE OF CONTENTS</span><span>PAGE ${p + 1}</span></div>
       </div>`;
@@ -662,7 +713,7 @@ function buildBook(startPage = 0, flipToAfter = null) {
         container.appendChild(pg);
       }
 
-      // End-of-Event Page (waits for user to click Back to Table of Contents or Delete Event)
+      // End-of-Event Page
       const returnPg = document.createElement('div');
       returnPg.className = 'pf-page my-page';
       returnPg.innerHTML = `
@@ -719,6 +770,8 @@ function buildBook(startPage = 0, flipToAfter = null) {
   if (safeStart > 0) pageFlip.turnToPage(safeStart);
   bar.classList.toggle('show', safeStart > 0);
 
+  startThumbnailSlideshow();
+
   if (flipToAfter !== null) {
     setTimeout(() => {
       if (pageFlip) pageFlip.flip(flipToAfter);
@@ -742,7 +795,7 @@ function changeSort(mode) {
   buildBook(1);
 }
 
-/* Create New Event -> Upload to Cloudinary -> Save to Firestore (blank captions by default) */
+/* Create New Event -> Upload to Cloudinary -> Save to Firestore */
 function openNewEventModal() {
   document.getElementById('newEventForm').reset();
   document.getElementById('evDateInput').value = new Date().toISOString().split('T')[0];
@@ -802,7 +855,7 @@ document.getElementById('newEventForm').addEventListener('submit', async (e) => 
   }
 });
 
-/* Add Photo inside Existing Event -> Upload to Cloudinary -> Update Firestore (blank captions by default) */
+/* Add Photo inside Existing Event -> Upload to Cloudinary -> Update Firestore */
 function triggerAddPhoto() {
   addPhotoInput.click();
 }

@@ -157,7 +157,7 @@
   }
   .instax-sub{font-family:'Special Elite',monospace;font-size:clamp(.48rem,.82vw,.62rem);color:#664e2b;margin-top:2px;flex-shrink:0}
 
-  /* 4 Instax Photos per Page (2x2 Grid = 8 Photos per 2-Page Spread) */
+  /* 4 Instax Photos/Videos per Page (2x2 Grid = 8 per 2-Page Spread) */
   .photo-stack{
     flex:1;min-height:0;min-width:0;display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
@@ -183,11 +183,27 @@
     z-index:8;
   }
   .slot-img-wrap{
-    flex:1;min-height:0;width:100%;overflow:hidden;background:#efe2be;
+    position:relative;flex:1;min-height:0;width:100%;overflow:hidden;background:#efe2be;
     border:1px solid rgba(72,48,14,.16);
     box-shadow:inset 0 1px 4px rgba(0,0,0,.2);
   }
   .slot-img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+
+  /* Video Play Badge Overlay */
+  .play-badge{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:clamp(28px,4vw,42px);height:clamp(28px,4vw,42px);border-radius:50%;
+    background:rgba(38,24,12,.72);border:2px solid #fdf0c4;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 3px 10px rgba(0,0,0,.45);pointer-events:none;
+    transition:transform .2s ease, background .2s ease;
+  }
+  .play-badge::after{
+    content:'';display:block;margin-left:3px;
+    border-style:solid;border-width:7px 0 7px 12px;
+    border-color:transparent transparent transparent #fdf0c4;
+  }
+  .slot:hover .play-badge{transform:translate(-50%,-50%) scale(1.12);background:rgba(184,50,39,.88)}
 
   /* Classic Instax Bottom Chin */
   .instax-chin{
@@ -200,7 +216,7 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
   }
 
-  /* Dashed Square Border "Add Photo" / "Add Event" Box */
+  /* Dashed Square Border "Add Media" / "Add Event" Box */
   .add-slot{
     height:100%;min-height:0;min-width:0;border:2px dashed #c49a3c;border-radius:6px;
     background:rgba(255,252,235,.55);display:flex;flex-direction:column;
@@ -253,16 +269,18 @@
   }
   .overlay-modal.active{display:flex}
 
-  /* Fullscreen Instax Photo Card */
+  /* Fullscreen Instax Photo / Video Card */
   .modal-card{
     background:linear-gradient(180deg,#fffef9 0%,#fcf4dc 100%);
     padding:12px 12px 16px;border-radius:3px;border:1.5px solid #e6cd8a;
     box-shadow:0 24px 55px rgba(0,0,0,.78);max-width:min(88vw, 760px);max-height:90vh;
     display:flex;flex-direction:column;align-items:center;
   }
-  .modal-card img{
+  .modal-card img,
+  .modal-card video{
     max-width:100%;max-height:62vh;object-fit:contain;
     border:1px solid rgba(72,48,14,.18);box-shadow:inset 0 1px 4px rgba(0,0,0,.2);
+    background:#1a120a;
   }
   .modal-caption{
     font-family:'Indie Flower',cursive;font-size:clamp(1.15rem,2.3vw,1.55rem);color:#1f160c;
@@ -351,12 +369,13 @@
   <button class="btn" onclick="pageFlip && pageFlip.flipNext()">Next &#10095;</button>
 </div>
 
-<input type="file" id="addPhotoInput" accept="image/*" multiple hidden>
+<input type="file" id="addPhotoInput" accept="image/*,video/*" multiple hidden>
 
-<!-- Fullscreen Instax Photo Modal -->
+<!-- Fullscreen Instax Photo / Video Modal -->
 <div class="overlay-modal" id="photoModal" onclick="minimizePhoto()">
   <div class="modal-card" onclick="event.stopPropagation()">
-    <img id="modalImg" src="" alt="">
+    <img id="modalImg" src="" alt="" style="display:none">
+    <video id="modalVideo" controls playsinline style="display:none"></video>
     <div class="modal-caption" id="modalCap"></div>
     <form class="caption-edit-row" id="captionEditForm">
       <input type="text" id="captionInput" placeholder="Write a note (leave blank for none)...">
@@ -384,12 +403,12 @@
       <input type="date" id="evDateInput" required>
     </div>
     <div class="field">
-      <label>PHOTOS (AUTOMATICALLY CYCLES AS EVENT THUMBNAIL)</label>
+      <label>PHOTOS &amp; VIDEOS (CYCLES AS EVENT THUMBNAIL)</label>
       <div class="file-drop" onclick="document.getElementById('evPhotosInput').click()">
-        Click to select photos from your device
-        <div class="file-count" id="evFileCount">No photos selected yet</div>
+        Click to select photos or videos from your device
+        <div class="file-count" id="evFileCount">No files selected yet</div>
       </div>
-      <input type="file" id="evPhotosInput" accept="image/*" multiple hidden>
+      <input type="file" id="evPhotosInput" accept="image/*,video/*" multiple hidden>
     </div>
     <div class="form-actions">
       <button type="button" class="btn-cancel" onclick="closeNewEventModal()">Cancel</button>
@@ -481,6 +500,25 @@ document.getElementById('confirmOkBtn').addEventListener('click', () => {
   if (fn) fn();
 });
 
+function isVideoItem(item) {
+  if (!item) return false;
+  return item.type === 'video' || /\/video\/upload\//i.test(item.url || '') || /\.(mp4|mov|webm|m4v)(\?|$)/i.test(item.url || '');
+}
+
+function getVideoThumbUrl(url) {
+  if (!url) return FALLBACK_COVER;
+  return url
+    .replace(/\/upload\/(?:f_auto,q_auto\/)?/, '/upload/so_auto,f_jpg,q_auto/')
+    .replace(/\.[a-z0-9]+(?=\?|$)/i, '.jpg');
+}
+
+function getItemThumbUrl(item) {
+  if (!item) return FALLBACK_COVER;
+  if (item.thumb) return item.thumb;
+  return isVideoItem(item) ? getVideoThumbUrl(item.url) : item.url;
+}
+
+/* Auto-compress large photos (>3 MB) so they never exceed Cloudinary's 10 MB image limit */
 function compressImage(file, maxDim = 2200, quality = 0.85) {
   return new Promise((resolve) => {
     if (!file.type.startsWith('image/') || file.size <= 3 * 1024 * 1024) {
@@ -516,13 +554,16 @@ function compressImage(file, maxDim = 2200, quality = 0.85) {
   });
 }
 
+/* Upload Photo OR Video to Cloudinary */
 async function uploadToCloudinary(file) {
-  const readyFile = await compressImage(file);
+  const isVideo = file.type.startsWith('video/');
+  const readyFile = isVideo ? file : await compressImage(file);
+
   const formData = new FormData();
   formData.append("file", readyFile);
   formData.append("upload_preset", CLOUDINARY_PRESET);
 
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, {
     method: "POST",
     body: formData
   });
@@ -531,7 +572,22 @@ async function uploadToCloudinary(file) {
     throw new Error("Cloudinary upload failed: " + errText);
   }
   const json = await res.json();
-  return json.secure_url.replace("/upload/", "/upload/f_auto,q_auto/");
+  const isVidRes = json.resource_type === 'video' || isVideo;
+  const optimizedUrl = json.secure_url.replace("/upload/", "/upload/f_auto,q_auto/");
+
+  if (isVidRes) {
+    return {
+      url: optimizedUrl,
+      thumb: getVideoThumbUrl(json.secure_url),
+      type: "video",
+      note: ""
+    };
+  }
+  return {
+    url: optimizedUrl,
+    type: "image",
+    note: ""
+  };
 }
 
 function getTocPageCount() {
@@ -550,7 +606,7 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 }
 
-/* Start staggered crossfade slideshow on all Table of Contents thumbnails with 2+ photos */
+/* Staggered crossfade slideshow on Table of Contents cards with 2+ items */
 function startThumbnailSlideshow() {
   if (slideshowTimer) {
     clearInterval(slideshowTimer);
@@ -562,7 +618,7 @@ function startThumbnailSlideshow() {
     tick++;
     const wraps = document.querySelectorAll('#flipbook .instax-slideshow');
     wraps.forEach((wrap, idx) => {
-      if ((tick + idx) % 3 !== 0) return; // Staggered 3-second cycle per card
+      if ((tick + idx) % 3 !== 0) return;
       const imgs = wrap.querySelectorAll('img');
       if (imgs.length < 2) return;
       let cur = parseInt(wrap.dataset.slideIdx || '0', 10);
@@ -590,7 +646,10 @@ function buildBook(startPage = 0, flipToAfter = null) {
   container.id = 'flipbook';
   bookContainer.appendChild(container);
 
-  const sorted = [...data].sort((a,b) => sort === 'date' ? new Date(b.date) - new Date(a.date) : a.event.localeCompare(b.event));
+  const sorted = [...data].sort((a,b) => {
+    if (sort === 'date') return new Date(b.date) - new Date(a.date);
+    return a.event.localeCompare(b.event) || (new Date(b.date) - new Date(a.date));
+  });
   const tocItems = [...sorted, { isAddEvent: true }];
   const padThumb = getTocPageCount();
 
@@ -667,7 +726,7 @@ function buildBook(startPage = 0, flipToAfter = null) {
                 </div>`;
             }
             const slideUrls = Array.isArray(i.photos) && i.photos.length > 0
-              ? i.photos.slice(0, MAX_SLIDESHOW_PHOTOS).map(ph => ph.url)
+              ? i.photos.slice(0, MAX_SLIDESHOW_PHOTOS).map(ph => getItemThumbUrl(ph))
               : [i.cover || FALLBACK_COVER];
             const isSlideshow = slideUrls.length > 1;
             return `
@@ -688,7 +747,7 @@ function buildBook(startPage = 0, flipToAfter = null) {
     container.appendChild(pg);
   }
 
-  // 3. ONLY THE SELECTED EVENT'S PHOTO PAGES (4 Instax photos per page = 8 per 2-page spread)
+  // 3. ONLY THE SELECTED EVENT'S PAGES (4 Instax photos/videos per page = 8 per spread)
   if (activeEventId !== null) {
     const ev = data.find(x => x.id === activeEventId);
     if (ev) {
@@ -714,16 +773,19 @@ function buildBook(startPage = 0, flipToAfter = null) {
                   <circle cx="12" cy="13" r="3.5"/>
                   <path d="M12 11.2v3.6M10.2 13h3.6" stroke-width="1.6"/>
                 </svg>
-                <span>+ Add Photo</span>
+                <span>+ Add Media</span>
               </div>`;
           }
           const globalIdx = p * perPage + offset;
           const safeNote = escapeHtml((item.note || '').trim());
+          const isVid = isVideoItem(item);
+          const thumbSrc = getItemThumbUrl(item);
           return `
             <div class="slot stop-flip" onclick="openFullPhoto('${ev.id}', ${globalIdx})">
-              <button class="card-del-btn stop-flip" title="Delete Photo" onclick="event.stopPropagation(); confirmDeletePhoto('${ev.id}', ${globalIdx})">&times;</button>
+              <button class="card-del-btn stop-flip" title="Delete" onclick="event.stopPropagation(); confirmDeletePhoto('${ev.id}', ${globalIdx})">&times;</button>
               <div class="slot-img-wrap">
-                <img src="${item.url}" alt="${safeNote || escapeHtml(ev.event)}" loading="lazy">
+                <img src="${thumbSrc}" alt="${safeNote || escapeHtml(ev.event)}" loading="lazy">
+                ${isVid ? '<div class="play-badge"></div>' : ''}
               </div>
               <div class="instax-chin">
                 ${safeNote ? `<div class="note">${safeNote}</div>` : ''}
@@ -792,7 +854,8 @@ function buildBook(startPage = 0, flipToAfter = null) {
     usePortrait: false,
     flippingTime: 750,
     maxShadowOpacity: 0.45,
-    mobileScrollSupport: false
+    mobileScrollSupport: false,
+    showPageCorners: false
   });
 
   pageFlip.loadFromHTML(container.querySelectorAll('.pf-page'));
@@ -831,11 +894,11 @@ function changeSort(mode) {
   buildBook(1);
 }
 
-/* Create New Event -> Upload to Cloudinary -> Save to Firestore */
+/* Create New Event -> Upload Photos/Videos to Cloudinary -> Save to Firestore */
 function openNewEventModal() {
   document.getElementById('newEventForm').reset();
   document.getElementById('evDateInput').value = new Date().toISOString().split('T')[0];
-  document.getElementById('evFileCount').textContent = 'No photos selected yet';
+  document.getElementById('evFileCount').textContent = 'No files selected yet';
   document.getElementById('newEventModal').classList.add('active');
 }
 
@@ -846,7 +909,7 @@ function closeNewEventModal() {
 evPhotosInput.addEventListener('change', () => {
   const count = evPhotosInput.files.length;
   document.getElementById('evFileCount').textContent =
-    count === 0 ? 'No photos selected yet' : `${count} ${count === 1 ? 'photo' : 'photos'} selected`;
+    count === 0 ? 'No files selected yet' : `${count} ${count === 1 ? 'file' : 'files'} selected`;
 });
 
 document.getElementById('newEventForm').addEventListener('submit', async (e) => {
@@ -857,14 +920,15 @@ document.getElementById('newEventForm').addEventListener('submit', async (e) => 
 
   const files = Array.from(evPhotosInput.files);
   closeNewEventModal();
-  showLoading("Creating your adventure...", files.length ? `Uploading 0 of ${files.length} photos` : "Saving to database");
+  showLoading("Creating your adventure...", files.length ? `Uploading 0 of ${files.length} files` : "Saving to database");
 
   try {
-    const uploadedPhotos = [];
+    const uploadedItems = [];
     for (let i = 0; i < files.length; i++) {
-      showLoading("Uploading photos...", `Photo ${i + 1} of ${files.length}`);
-      const url = await uploadToCloudinary(files[i]);
-      uploadedPhotos.push({ url, note: "" });
+      const label = files[i].type.startsWith('video/') ? 'Video' : 'Photo';
+      showLoading(`Uploading ${label.toLowerCase()}...`, `${label} ${i + 1} of ${files.length}`);
+      const item = await uploadToCloudinary(files[i]);
+      uploadedItems.push(item);
     }
 
     showLoading("Saving adventure...", "Writing to cloud database");
@@ -872,8 +936,8 @@ document.getElementById('newEventForm').addEventListener('submit', async (e) => 
       event: name,
       date: dateVal,
       dLabel: formatDateLabel(dateVal),
-      cover: uploadedPhotos.length > 0 ? uploadedPhotos[0].url : FALLBACK_COVER,
-      photos: uploadedPhotos,
+      cover: uploadedItems.length > 0 ? getItemThumbUrl(uploadedItems[0]) : FALLBACK_COVER,
+      photos: uploadedItems,
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     };
 
@@ -887,11 +951,11 @@ document.getElementById('newEventForm').addEventListener('submit', async (e) => 
   } catch (err) {
     hideLoading();
     console.error(err);
-    alert("Could not save event. Check your internet connection or Firebase rules.\n\nDetails: " + err.message);
+    alert("Could not save event.\n\nDetails: " + err.message);
   }
 });
 
-/* Add Photo inside Existing Event -> Upload to Cloudinary -> Update Firestore */
+/* Add Photo or Video inside Existing Event */
 function triggerAddPhoto() {
   addPhotoInput.click();
 }
@@ -903,20 +967,21 @@ addPhotoInput.addEventListener('change', async (e) => {
   if (!ev) return;
 
   addPhotoInput.value = '';
-  showLoading("Adding photos...", `Uploading 0 of ${files.length} photos`);
+  showLoading("Adding memories...", `Uploading 0 of ${files.length} files`);
 
   try {
-    const newPhotos = [];
+    const newItems = [];
     for (let i = 0; i < files.length; i++) {
-      showLoading("Uploading photos...", `Photo ${i + 1} of ${files.length}`);
-      const url = await uploadToCloudinary(files[i]);
-      newPhotos.push({ url, note: "" });
+      const label = files[i].type.startsWith('video/') ? 'Video' : 'Photo';
+      showLoading(`Uploading ${label.toLowerCase()}...`, `${label} ${i + 1} of ${files.length}`);
+      const item = await uploadToCloudinary(files[i]);
+      newItems.push(item);
     }
 
-    const updatedPhotos = [...(ev.photos || []), ...newPhotos];
-    const updatedCover = (ev.cover === FALLBACK_COVER && newPhotos.length > 0) ? newPhotos[0].url : ev.cover;
+    const updatedPhotos = [...(ev.photos || []), ...newItems];
+    const updatedCover = (ev.cover === FALLBACK_COVER && newItems.length > 0) ? getItemThumbUrl(newItems[0]) : ev.cover;
 
-    showLoading("Saving photos...", "Updating adventure");
+    showLoading("Saving...", "Updating adventure");
     await eventsCol.doc(ev.id).update({
       photos: updatedPhotos,
       cover: updatedCover
@@ -931,7 +996,7 @@ addPhotoInput.addEventListener('change', async (e) => {
   } catch (err) {
     hideLoading();
     console.error(err);
-    alert("Could not upload photo.\n\nDetails: " + err.message);
+    alert("Could not upload file.\n\nDetails: " + err.message);
   }
 });
 
@@ -941,7 +1006,7 @@ function confirmDeleteEvent(eventId) {
   if (!ev) return;
   openConfirmModal(
     `Delete "${ev.event}"?`,
-    "This will permanently remove this event and all its photo entries from your album database.",
+    "This will permanently remove this event and all its entries from your album database.",
     async () => {
       showLoading("Deleting adventure...", "Removing from database");
       try {
@@ -959,24 +1024,25 @@ function confirmDeleteEvent(eventId) {
   );
 }
 
-/* Delete Individual Photo from Event in Firestore */
+/* Delete Individual Photo or Video from Event in Firestore */
 function confirmDeletePhoto(eventId, photoIndex) {
   const ev = data.find(x => x.id === eventId);
   if (!ev || !Array.isArray(ev.photos) || !ev.photos[photoIndex]) return;
-  const photo = ev.photos[photoIndex];
-  const label = photo.note ? `"${photo.note}"` : "this photo";
+  const item = ev.photos[photoIndex];
+  const itemType = isVideoItem(item) ? "video" : "photo";
+  const label = item.note ? `"${item.note}"` : `this ${itemType}`;
 
   openConfirmModal(
-    "Delete Photo?",
+    `Delete ${isVideoItem(item) ? 'Video' : 'Photo'}?`,
     `Remove ${label} from "${ev.event}"? This will update your album database immediately.`,
     async () => {
       minimizePhoto();
-      showLoading("Deleting photo...", "Updating database");
+      showLoading(`Deleting ${itemType}...`, "Updating database");
       try {
         const updatedPhotos = ev.photos.filter((_, idx) => idx !== photoIndex);
         let updatedCover = ev.cover;
-        if (ev.cover === photo.url) {
-          updatedCover = updatedPhotos.length > 0 ? updatedPhotos[0].url : FALLBACK_COVER;
+        if (ev.cover === item.url || ev.cover === item.thumb) {
+          updatedCover = updatedPhotos.length > 0 ? getItemThumbUrl(updatedPhotos[0]) : FALLBACK_COVER;
         }
 
         await eventsCol.doc(eventId).update({
@@ -993,20 +1059,39 @@ function confirmDeletePhoto(eventId, photoIndex) {
       } catch (err) {
         hideLoading();
         console.error(err);
-        alert("Could not delete photo.\n\nDetails: " + err.message);
+        alert("Could not delete item.\n\nDetails: " + err.message);
       }
     }
   );
 }
 
-/* Fullscreen Photo Modal + Optional Caption Edit */
+/* Fullscreen Photo / Video Modal + Optional Caption Edit */
 function openFullPhoto(eventId, photoIndex) {
   const ev = data.find(x => x.id === eventId);
   if (!ev || !ev.photos || !ev.photos[photoIndex]) return;
-  const photo = ev.photos[photoIndex];
+  const item = ev.photos[photoIndex];
   currentModalPhoto = { eventId, photoIndex };
-  document.getElementById('modalImg').src = photo.url;
-  document.getElementById('modalCap').textContent = (photo.note || '').trim();
+
+  const imgEl = document.getElementById('modalImg');
+  const vidEl = document.getElementById('modalVideo');
+
+  if (isVideoItem(item)) {
+    imgEl.style.display = 'none';
+    imgEl.src = '';
+    vidEl.src = item.url;
+    vidEl.poster = getItemThumbUrl(item);
+    vidEl.style.display = 'block';
+    vidEl.play().catch(() => {});
+  } else {
+    vidEl.pause();
+    vidEl.removeAttribute('src');
+    vidEl.load();
+    vidEl.style.display = 'none';
+    imgEl.src = item.url;
+    imgEl.style.display = 'block';
+  }
+
+  document.getElementById('modalCap').textContent = (item.note || '').trim();
   cancelEditCaption();
   document.getElementById('photoModal').classList.add('active');
 }
@@ -1063,6 +1148,10 @@ function deleteCurrentModalPhoto() {
 function minimizePhoto() {
   currentModalPhoto = null;
   cancelEditCaption();
+  const vidEl = document.getElementById('modalVideo');
+  vidEl.pause();
+  vidEl.removeAttribute('src');
+  vidEl.load();
   document.getElementById('photoModal').classList.remove('active');
 }
 

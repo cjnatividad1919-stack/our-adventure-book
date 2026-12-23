@@ -146,7 +146,7 @@
   }
   .instax-thumb-wrap img{
     position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
-    opacity:0;transition:opacity 1.4s ease-in-out;
+    opacity:0;transition:opacity 2s ease-in-out;
   }
   .instax-thumb-wrap img.active{opacity:1;z-index:1}
 
@@ -633,7 +633,7 @@ function startThumbnailSlideshow() {
     tick++;
     const wraps = document.querySelectorAll('#flipbook .instax-slideshow');
     wraps.forEach((wrap, idx) => {
-      if ((tick + idx) % 3 !== 0) return;
+      if ((tick + idx) % 5 !== 0) return; // Each card holds for 15 seconds (5 x 3s)
       const imgs = wrap.querySelectorAll('img');
       if (imgs.length < 2) return;
       let cur = parseInt(wrap.dataset.slideIdx || '0', 10);
@@ -642,7 +642,7 @@ function startThumbnailSlideshow() {
       imgs[cur].classList.add('active');
       wrap.dataset.slideIdx = String(cur);
     });
-  }, 2000);
+  }, 3000); // Staggered 3 seconds apart
 }
 
 function buildBook(startPage = 0, flipToAfter = null) {

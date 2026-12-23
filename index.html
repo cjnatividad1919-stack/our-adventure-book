@@ -20,7 +20,6 @@
   .book-container{
     width:min(900px, 95vw, 125vh);
     display:flex;justify-content:center;align-items:center;
-    filter:drop-shadow(0 18px 36px rgba(15,8,2,.65));
   }
 
   /* Hardcover Front & Back */
@@ -66,11 +65,10 @@
   /* Inner Sun-Kissed Vintage Yellow Parchment Pages */
   .my-page{
     background:
-      radial-gradient(rgba(176,132,42,.18) 1px,transparent 1px),
+      radial-gradient(rgba(176,132,42,.16) 1px,transparent 1px),
       linear-gradient(135deg,#fdf4d4 0%,#f6e4a8 58%,#eed58d 100%);
     background-size:14px 14px,100% 100%;
     border:1px solid #d4b468;
-    box-shadow:inset 0 0 22px rgba(168,124,38,.14);
     overflow:hidden;
   }
   .page-inner{
@@ -117,23 +115,22 @@
   }
   .instax{
     background:linear-gradient(180deg,#fffef9 0%,#fcf6e3 100%);
-    padding:6px 6px 8px;border-radius:2px;box-shadow:0 3px 9px rgba(72,48,14,.24);
+    padding:6px 6px 8px;border-radius:2px;box-shadow:0 3px 8px rgba(72,48,14,.22);
     border:1px solid #e6cf8f;cursor:pointer;text-align:center;position:relative;z-index:1;
     display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;
-    transition:transform .26s cubic-bezier(.22,1,.36,1), box-shadow .26s ease, border-color .26s ease;
-    will-change:transform;
+    transition:transform .24s cubic-bezier(.22,1,.36,1), box-shadow .24s ease, border-color .24s ease;
   }
   .instax:nth-child(odd){transform:rotate(-1.4deg)}
   .instax:nth-child(even){transform:rotate(1.4deg)}
   .instax:nth-child(odd):hover{
     transform:scale(1.07) rotate(2.8deg) translateY(-3px);
-    box-shadow:0 12px 24px rgba(64,42,10,.36);
+    box-shadow:0 10px 20px rgba(64,42,10,.34);
     border-color:#dfb03b;
     z-index:15;
   }
   .instax:nth-child(even):hover{
     transform:scale(1.07) rotate(-2.8deg) translateY(-3px);
-    box-shadow:0 12px 24px rgba(64,42,10,.36);
+    box-shadow:0 10px 20px rgba(64,42,10,.34);
     border-color:#dfb03b;
     z-index:15;
   }
@@ -142,7 +139,6 @@
   .instax-thumb-wrap{
     position:relative;flex:1;min-height:0;width:100%;overflow:hidden;
     background:#efe2be;border:1px solid rgba(72,48,14,.14);
-    box-shadow:inset 0 1px 3px rgba(0,0,0,.16);
   }
   .instax-thumb-wrap img{
     position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
@@ -166,26 +162,24 @@
   .slot{
     background:linear-gradient(180deg,#fffef9 0%,#fcf6e4 100%);
     padding:6px 6px 0 6px;
-    box-shadow:0 3px 10px rgba(64,42,12,.25), 0 1px 2px rgba(64,42,12,.15);
+    box-shadow:0 3px 8px rgba(64,42,12,.22);
     border:1px solid #e6d298;
     border-radius:2px;
     display:flex;flex-direction:column;
     height:100%;min-height:0;min-width:0;cursor:zoom-in;text-align:center;position:relative;
-    transition:transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease, border-color .22s ease;
-    will-change:transform;
+    transition:transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s ease, border-color .2s ease;
   }
   .slot:nth-child(odd){transform:rotate(-.75deg)}
   .slot:nth-child(even){transform:rotate(.75deg)}
   .slot:hover{
     transform:scale(1.04) rotate(0deg);
-    box-shadow:0 10px 20px rgba(64,42,12,.34);
+    box-shadow:0 8px 18px rgba(64,42,12,.32);
     border-color:#dfb03b;
     z-index:8;
   }
   .slot-img-wrap{
     position:relative;flex:1;min-height:0;width:100%;overflow:hidden;background:#efe2be;
     border:1px solid rgba(72,48,14,.16);
-    box-shadow:inset 0 1px 4px rgba(0,0,0,.2);
   }
   .slot-img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
 
@@ -265,7 +259,7 @@
   /* Shared Translucent Overlay */
   .overlay-modal{
     position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
-    background:rgba(28, 19, 10, 0.6);backdrop-filter:blur(2px);padding:16px;
+    background:rgba(28, 19, 10, 0.65);padding:16px;
   }
   .overlay-modal.active{display:flex}
 
@@ -279,7 +273,7 @@
   .modal-card img,
   .modal-card video{
     max-width:100%;max-height:62vh;object-fit:contain;
-    border:1px solid rgba(72,48,14,.18);box-shadow:inset 0 1px 4px rgba(0,0,0,.2);
+    border:1px solid rgba(72,48,14,.18);
     background:#1a120a;
   }
   .modal-caption{
@@ -462,7 +456,7 @@ const db = firebase.firestore();
 const eventsCol = db.collection("events");
 
 const TOC_PER_PAGE = 4;
-const MAX_SLIDESHOW_PHOTOS = 10;
+const MAX_SLIDESHOW_PHOTOS = 4;
 const FALLBACK_COVER = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600";
 
 let data = [];
@@ -472,6 +466,7 @@ let pageFlip = null;
 let currentModalPhoto = null;
 let pendingConfirmFn = null;
 let slideshowTimer = null;
+let isFlipping = false;
 
 const bookContainer = document.getElementById('bookContainer');
 const bar = document.getElementById('bar');
@@ -511,20 +506,27 @@ function isVideoItem(item) {
   return item.type === 'video' || /\/video\/upload\//i.test(item.url || '') || /\.(mp4|mov|webm|m4v)(\?|$)/i.test(item.url || '');
 }
 
-function getVideoThumbUrl(url) {
+function getVideoThumbUrl(url, width = 450) {
   if (!url) return FALLBACK_COVER;
   return url
-    .replace(/\/upload\/(?:f_auto,q_auto\/)?/, '/upload/so_auto,f_jpg,q_auto/')
+    .replace(/\/upload\/(?:[^/]+\/)?(?=v\d+\/)/, `/upload/so_auto,w_${width},c_limit,f_jpg,q_auto/`)
+    .replace(/\/upload\/(?:f_auto,q_auto\/)?(?!so_auto)/, `/upload/so_auto,w_${width},c_limit,f_jpg,q_auto/`)
     .replace(/\.[a-z0-9]+(?=\?|$)/i, '.jpg');
 }
 
-function getItemThumbUrl(item) {
-  if (!item) return FALLBACK_COVER;
-  if (item.thumb) return item.thumb;
-  return isVideoItem(item) ? getVideoThumbUrl(item.url) : item.url;
+/* Request fast, lightweight resized images from Cloudinary for smooth page flips */
+function toResizedImageUrl(url, width = 450) {
+  if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url || FALLBACK_COVER;
+  return url.replace(/\/upload\/(?:f_auto,q_auto\/)?/, `/upload/w_${width},c_limit,f_auto,q_auto/`);
 }
 
-/* Strip viewing compression (f_auto,q_auto) and force direct download of the original uploaded file */
+function getItemThumbUrl(item, width = 450) {
+  if (!item) return FALLBACK_COVER;
+  if (isVideoItem(item)) return getVideoThumbUrl(item.url, width);
+  return toResizedImageUrl(item.url, width);
+}
+
+/* Strip viewing compression and force direct download of the original uploaded file */
 function getOriginalDownloadUrl(url) {
   if (!url) return '';
   if (url.includes('res.cloudinary.com') && url.includes('/upload/')) {
@@ -593,7 +595,7 @@ async function uploadToCloudinary(file) {
   if (isVidRes) {
     return {
       url: optimizedUrl,
-      thumb: getVideoThumbUrl(json.secure_url),
+      thumb: getVideoThumbUrl(json.secure_url, 450),
       type: "video",
       note: ""
     };
@@ -621,7 +623,7 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 }
 
-/* Relaxed staggered crossfade slideshow on Table of Contents cards with 2+ items */
+/* Calm, staggered slideshow that pauses during page flips for 60fps smoothness */
 function startThumbnailSlideshow() {
   if (slideshowTimer) {
     clearInterval(slideshowTimer);
@@ -630,6 +632,7 @@ function startThumbnailSlideshow() {
 
   let tick = 0;
   slideshowTimer = setInterval(() => {
+    if (isFlipping) return;
     tick++;
     const wraps = document.querySelectorAll('#flipbook .instax-slideshow');
     wraps.forEach((wrap, idx) => {
@@ -642,7 +645,7 @@ function startThumbnailSlideshow() {
       imgs[cur].classList.add('active');
       wrap.dataset.slideIdx = String(cur);
     });
-  }, 3000); // Staggered 3 seconds apart
+  }, 3000);
 }
 
 function buildBook(startPage = 0, flipToAfter = null) {
@@ -650,6 +653,7 @@ function buildBook(startPage = 0, flipToAfter = null) {
     clearInterval(slideshowTimer);
     slideshowTimer = null;
   }
+  isFlipping = false;
 
   if (pageFlip) {
     try { pageFlip.destroy(); } catch (e) {}
@@ -704,7 +708,7 @@ function buildBook(startPage = 0, flipToAfter = null) {
     </div>`;
   container.appendChild(coverEl);
 
-  // 2. TABLE OF CONTENTS (4 Items per Page = 8 per Spread + Slideshow Thumbnails)
+  // 2. TABLE OF CONTENTS (4 Items per Page = 8 per Spread + Lightweight Slideshow Thumbnails)
   for (let p = 0; p < padThumb; p++) {
     const items = tocItems.slice(p * TOC_PER_PAGE, p * TOC_PER_PAGE + TOC_PER_PAGE);
     const pg = document.createElement('div');
@@ -741,15 +745,15 @@ function buildBook(startPage = 0, flipToAfter = null) {
                 </div>`;
             }
             const slideUrls = Array.isArray(i.photos) && i.photos.length > 0
-              ? i.photos.slice(0, MAX_SLIDESHOW_PHOTOS).map(ph => getItemThumbUrl(ph))
-              : [i.cover || FALLBACK_COVER];
+              ? i.photos.slice(0, MAX_SLIDESHOW_PHOTOS).map(ph => getItemThumbUrl(ph, 450))
+              : [toResizedImageUrl(i.cover, 450)];
             const isSlideshow = slideUrls.length > 1;
             return `
               <div class="instax stop-flip" onclick="openEvent('${i.id}')">
                 <button class="card-del-btn stop-flip" title="Delete Event" onclick="event.stopPropagation(); confirmDeleteEvent('${i.id}')">&times;</button>
                 <div class="instax-thumb-wrap ${isSlideshow ? 'instax-slideshow' : ''}" data-slide-idx="0">
                   ${slideUrls.map((url, sIdx) => `
-                    <img src="${url}" alt="${escapeHtml(i.event)}" class="${sIdx === 0 ? 'active' : ''}" loading="lazy">
+                    <img src="${url}" alt="${escapeHtml(i.event)}" class="${sIdx === 0 ? 'active' : ''}" loading="lazy" decoding="async">
                   `).join('')}
                 </div>
                 <div class="instax-main">${escapeHtml(i.event)}</div>
@@ -794,12 +798,12 @@ function buildBook(startPage = 0, flipToAfter = null) {
           const globalIdx = p * perPage + offset;
           const safeNote = escapeHtml((item.note || '').trim());
           const isVid = isVideoItem(item);
-          const thumbSrc = getItemThumbUrl(item);
+          const thumbSrc = getItemThumbUrl(item, 450);
           return `
             <div class="slot stop-flip" onclick="openFullPhoto('${ev.id}', ${globalIdx})">
               <button class="card-del-btn stop-flip" title="Delete" onclick="event.stopPropagation(); confirmDeletePhoto('${ev.id}', ${globalIdx})">&times;</button>
               <div class="slot-img-wrap">
-                <img src="${thumbSrc}" alt="${safeNote || escapeHtml(ev.event)}" loading="lazy">
+                <img src="${thumbSrc}" alt="${safeNote || escapeHtml(ev.event)}" loading="lazy" decoding="async">
                 ${isVid ? '<div class="play-badge"></div>' : ''}
               </div>
               <div class="instax-chin">
@@ -867,8 +871,8 @@ function buildBook(startPage = 0, flipToAfter = null) {
     maxHeight: 575,
     showCover: true,
     usePortrait: false,
-    flippingTime: 750,
-    maxShadowOpacity: 0.45,
+    flippingTime: 550,
+    maxShadowOpacity: 0.35,
     mobileScrollSupport: false,
     showPageCorners: false
   });
@@ -877,6 +881,10 @@ function buildBook(startPage = 0, flipToAfter = null) {
 
   pageFlip.on('flip', (e) => {
     bar.classList.toggle('show', e.data > 0);
+  });
+
+  pageFlip.on('changeState', (e) => {
+    isFlipping = (e.data !== 'read');
   });
 
   const maxIdx = container.querySelectorAll('.pf-page').length - 1;
@@ -951,7 +959,7 @@ document.getElementById('newEventForm').addEventListener('submit', async (e) => 
       event: name,
       date: dateVal,
       dLabel: formatDateLabel(dateVal),
-      cover: uploadedItems.length > 0 ? getItemThumbUrl(uploadedItems[0]) : FALLBACK_COVER,
+      cover: uploadedItems.length > 0 ? getItemThumbUrl(uploadedItems[0], 450) : FALLBACK_COVER,
       photos: uploadedItems,
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     };
@@ -994,7 +1002,7 @@ addPhotoInput.addEventListener('change', async (e) => {
     }
 
     const updatedPhotos = [...(ev.photos || []), ...newItems];
-    const updatedCover = (ev.cover === FALLBACK_COVER && newItems.length > 0) ? getItemThumbUrl(newItems[0]) : ev.cover;
+    const updatedCover = (ev.cover === FALLBACK_COVER && newItems.length > 0) ? getItemThumbUrl(newItems[0], 450) : ev.cover;
 
     showLoading("Saving...", "Updating adventure");
     await eventsCol.doc(ev.id).update({
@@ -1057,7 +1065,7 @@ function confirmDeletePhoto(eventId, photoIndex) {
         const updatedPhotos = ev.photos.filter((_, idx) => idx !== photoIndex);
         let updatedCover = ev.cover;
         if (ev.cover === item.url || ev.cover === item.thumb) {
-          updatedCover = updatedPhotos.length > 0 ? getItemThumbUrl(updatedPhotos[0]) : FALLBACK_COVER;
+          updatedCover = updatedPhotos.length > 0 ? getItemThumbUrl(updatedPhotos[0], 450) : FALLBACK_COVER;
         }
 
         await eventsCol.doc(eventId).update({
@@ -1094,7 +1102,7 @@ function openFullPhoto(eventId, photoIndex) {
     imgEl.style.display = 'none';
     imgEl.src = '';
     vidEl.src = item.url;
-    vidEl.poster = getItemThumbUrl(item);
+    vidEl.poster = getItemThumbUrl(item, 900);
     vidEl.style.display = 'block';
     vidEl.play().catch(() => {});
   } else {
@@ -1102,7 +1110,7 @@ function openFullPhoto(eventId, photoIndex) {
     vidEl.removeAttribute('src');
     vidEl.load();
     vidEl.style.display = 'none';
-    imgEl.src = item.url;
+    imgEl.src = toResizedImageUrl(item.url, 1600);
     imgEl.style.display = 'block';
   }
 

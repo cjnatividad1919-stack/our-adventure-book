@@ -146,7 +146,7 @@
   }
   .instax-thumb-wrap img{
     position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
-    opacity:0;transition:opacity .9s ease-in-out;
+    opacity:0;transition:opacity 1.4s ease-in-out;
   }
   .instax-thumb-wrap img.active{opacity:1;z-index:1}
 
@@ -627,7 +627,7 @@ function startThumbnailSlideshow() {
       imgs[cur].classList.add('active');
       wrap.dataset.slideIdx = String(cur);
     });
-  }, 1100);
+  }, 2000);
 }
 
 function buildBook(startPage = 0, flipToAfter = null) {

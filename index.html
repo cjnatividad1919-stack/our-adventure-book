@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Our Adventure Book</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Indie+Flower&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Indie+Flower&family=Special+Elite&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -13,12 +13,28 @@
   input,textarea{user-select:text;-webkit-user-select:text}
   body{
     min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    background:radial-gradient(circle at 50% 45%,#634621 0%,#352311 55%,#1f140a 100%);
-    font-family:'Special Elite',monospace;overflow:hidden;padding:8px;
+    background:radial-gradient(circle at 50% 45%,#634621 0%,#352311 55%,#1b1108 100%);
+    font-family:'Special Elite',monospace;overflow:hidden;padding:8px;position:relative;
+  }
+
+  /* Subtle Lumos Floating Golden Motes (Lightweight Pure CSS) */
+  .magic-dust{
+    position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+  }
+  .mote{
+    position:absolute;color:#f7d56b;opacity:0;font-size:.65rem;
+    text-shadow:0 0 8px rgba(247,213,107,.8);
+    animation:floatMote var(--dur,11s) ease-in-out var(--delay,0s) infinite;
+  }
+  @keyframes floatMote{
+    0%,100%{transform:translateY(14px) scale(.7);opacity:0}
+    30%{opacity:.55}
+    70%{opacity:.35}
+    100%{transform:translateY(-26px) scale(1.05);opacity:0}
   }
 
   .book-container{
-    display:flex;justify-content:center;align-items:center;flex-shrink:0;
+    display:flex;justify-content:center;align-items:center;flex-shrink:0;position:relative;z-index:2;
   }
 
   /* Hardcover Front & Back */
@@ -44,22 +60,66 @@
   .frame-wrap{flex:1;padding:6%;display:flex}
   .gold-frame{
     flex:1;border:2px solid rgba(242,201,92,.88);outline:1px solid rgba(242,201,92,.48);outline-offset:-4px;
-    padding:8% 4%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    padding:7% 5%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    position:relative;
   }
+  .corner-star{
+    position:absolute;color:rgba(242,201,92,.72);font-size:.62rem;line-height:1;pointer-events:none;
+  }
+  .cs-tl{top:6px;left:7px}.cs-tr{top:6px;right:7px}.cs-bl{bottom:6px;left:7px}.cs-br{bottom:6px;right:7px}
+
   .title{
     font-family:'Cinzel',serif;font-weight:900;text-align:center;line-height:1.05;letter-spacing:1px;
     text-shadow:1.5px 1.5px 0 #1f120b;
   }
-  .l1{font-size:clamp(1.25rem,4.2vw,2rem);display:block}
-  .l2{font-size:clamp(1.05rem,3.5vw,1.65rem);display:block;margin:2px 0}
-  .l3{font-size:clamp(1.35rem,4.5vw,2.15rem);display:block}
+  .l1{font-size:clamp(1.2rem,4vw,1.95rem);display:block}
+  .l2{font-size:clamp(1rem,3.4vw,1.6rem);display:block;margin:2px 0}
+  .l3{font-size:clamp(1.3rem,4.3vw,2.1rem);display:block}
   .g{color:#f5c84c}.r{color:#d94b3b}.t{color:#66a897}.c{color:#faebbf}.o{color:#e88c38}
+
+  .cover-center{
+    display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;
+  }
   .globe{
-    width:clamp(44px,11vw,58px);height:clamp(44px,11vw,58px);border-radius:50%;
+    width:clamp(42px,10.5vw,56px);height:clamp(42px,10.5vw,56px);border-radius:50%;
     background:radial-gradient(#fdf5d7,#d9c184);border:2px solid #f2c95c;
     display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 14px rgba(242,201,92,.25);
   }
-  .hint{font-family:'Special Elite',monospace;font-size:clamp(.65rem,2.4vw,.76rem);color:#f7e2a4;letter-spacing:1px;text-transform:uppercase}
+  .snitch-divider{
+    display:flex;align-items:center;justify-content:center;gap:6px;width:82%;opacity:.92;
+  }
+  .snitch-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(242,201,92,.75),transparent)}
+  .snitch-svg{width:38px;height:14px;flex-shrink:0}
+
+  /* Outside Cover Note in Quotation Marks */
+  .cover-note{
+    font-family:'Indie Flower',cursive;font-style:italic;
+    font-size:clamp(.82rem,2.6vw,1.04rem);color:#fae5a2;
+    text-align:center;line-height:1.25;padding:0 6px;
+    text-shadow:1px 1px 2px rgba(15,8,2,.85);
+    letter-spacing:.3px;
+  }
+
+  .hint{font-family:'Special Elite',monospace;font-size:clamp(.6rem,2.1vw,.72rem);color:#f7e2a4;letter-spacing:1px;text-transform:uppercase;opacity:.9}
+
+  /* Back Cover Wax Seal & Sign-Off */
+  .back-cover-inner{
+    width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:24px;text-align:center;color:#f7e2a4;
+  }
+  .back-quote{font-family:'Indie Flower',cursive;font-size:1.5rem;line-height:1.35}
+  .wax-seal{
+    width:46px;height:46px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#c93a2b 0%,#8c1e14 68%,#59110a 100%);
+    border:2px solid rgba(242,201,92,.65);
+    box-shadow:0 4px 10px rgba(0,0,0,.55), inset 0 1px 4px rgba(255,210,160,.3);
+    display:flex;align-items:center;justify-content:center;color:#f7d56b;font-size:1.15rem;
+  }
+  .mischief{
+    font-family:'Cinzel',serif;font-size:.66rem;letter-spacing:2.4px;
+    color:rgba(242,201,92,.85);text-transform:uppercase;
+  }
 
   /* Inner Sun-Kissed Vintage Yellow Parchment Pages */
   .my-page{
@@ -269,7 +329,7 @@
   /* Bottom Navigation Bar */
   .bar{
     margin-top:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;flex-shrink:0;
-    opacity:0;pointer-events:none;transition:opacity .25s ease;
+    opacity:0;pointer-events:none;transition:opacity .25s ease;position:relative;z-index:2;
   }
   .bar.show{opacity:1;pointer-events:auto}
   .btn{
@@ -465,6 +525,18 @@
 </head>
 <body>
 
+<!-- Subtle Ambient Lumos Starlight -->
+<div class="magic-dust" aria-hidden="true">
+  <span class="mote" style="left:8%;top:18%;--dur:10s;--delay:0s">&#10022;</span>
+  <span class="mote" style="left:88%;top:14%;--dur:12s;--delay:2s">&#10023;</span>
+  <span class="mote" style="left:14%;top:76%;--dur:11s;--delay:4s">&#10023;</span>
+  <span class="mote" style="left:84%;top:78%;--dur:9.5s;--delay:1s">&#10022;</span>
+  <span class="mote" style="left:26%;top:10%;--dur:13s;--delay:3s">&#10022;</span>
+  <span class="mote" style="left:72%;top:88%;--dur:11.5s;--delay:5s">&#10022;</span>
+  <span class="mote" style="left:5%;top:48%;--dur:12.5s;--delay:2.5s">&#10023;</span>
+  <span class="mote" style="left:93%;top:46%;--dur:10.5s;--delay:3.8s">&#10022;</span>
+</div>
+
 <div class="book-container" id="bookContainer"></div>
 
 <div class="bar" id="bar">
@@ -534,7 +606,7 @@
 <!-- Create New Event Modal -->
 <div class="overlay-modal" id="newEventModal" onclick="closeNewEventModal()">
   <form class="event-form-card" id="newEventForm" onclick="event.stopPropagation()">
-    <h3>New Adventure</h3>
+    <h3>New Adventure &#10022;</h3>
     <div class="field">
       <label for="evNameInput">EVENT NAME</label>
       <input type="text" id="evNameInput" placeholder="e.g., Tagaytay Roadtrip" required>
@@ -573,7 +645,7 @@
 <!-- Uploading / Loading Overlay -->
 <div class="overlay-modal" id="loadingModal">
   <div class="loading-box">
-    <p id="loadingTitle">Saving to Our Adventure Book...</p>
+    <p id="loadingTitle">Lumos... Opening Our Adventure Book</p>
     <div class="loading-sub" id="loadingSub">Please wait</div>
   </div>
 </div>
@@ -615,12 +687,10 @@ const bar = document.getElementById('bar');
 const addPhotoInput = document.getElementById('addPhotoInput');
 const evPhotosInput = document.getElementById('evPhotosInput');
 
-/* Detects portrait phones cleanly — even if Chrome's "Desktop site" toggle is accidentally on */
 function isMobilePortrait() {
   return window.innerWidth <= 820 || (window.innerHeight > window.innerWidth && window.innerWidth <= 1100);
 }
 
-/* Compute locked pixel size so StPageFlip NEVER shrinks or flashes when flipping */
 function computeBookDims(portrait) {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -698,7 +768,6 @@ function getOriginalDownloadUrl(url) {
   return url;
 }
 
-/* Only compress photos if they exceed 9.5 MB (Cloudinary's free-tier limit is 10 MB per image) */
 function compressImage(file, maxDim = 3000, quality = 0.9) {
   return new Promise((resolve) => {
     if (!file.type.startsWith('image/') || file.size <= 9.5 * 1024 * 1024) {
@@ -777,7 +846,6 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 }
 
-/* Calm, staggered slideshow that pauses during flips */
 function startThumbnailSlideshow() {
   if (slideshowTimer) {
     clearInterval(slideshowTimer);
@@ -862,7 +930,6 @@ function buildBook(startPage = 0, flipToAfter = null) {
   lastIsPortrait = portrait;
   const { pageW, pageH, boxW, boxH } = computeBookDims(portrait);
 
-  // Lock container dimensions before rendering to prevent any shrink/flash
   bookContainer.style.width = boxW + 'px';
   bookContainer.style.height = boxH + 'px';
 
@@ -878,7 +945,7 @@ function buildBook(startPage = 0, flipToAfter = null) {
   const tocItems = [...sorted, { isAddEvent: true }];
   const padThumb = getTocPageCount();
 
-  // 1. FRONT COVER (Page 0)
+  // 1. FRONT COVER (Page 0) — With Harry Potter Snitch Accent & Outside Note
   const coverEl = document.createElement('div');
   coverEl.className = 'pf-page page-cover';
   coverEl.dataset.density = 'hard';
@@ -896,17 +963,34 @@ function buildBook(startPage = 0, flipToAfter = null) {
       </div>
       <div class="frame-wrap">
         <div class="gold-frame">
+          <span class="corner-star cs-tl">&#10022;</span>
+          <span class="corner-star cs-tr">&#10022;</span>
+          <span class="corner-star cs-bl">&#10022;</span>
+          <span class="corner-star cs-br">&#10022;</span>
           <div class="title">
             <span class="l1"><span class="g">O</span><span class="r">U</span><span class="t">R</span></span>
             <span class="l2"><span class="c">A</span><span class="g">D</span><span class="r">V</span><span class="t">E</span><span class="o">N</span><span class="c">T</span><span class="g">U</span><span class="r">R</span><span class="t">E</span></span>
             <span class="l3"><span class="r">B</span><span class="g">O</span><span class="c">O</span><span class="t">K</span></span>
           </div>
-          <div class="globe">
-            <svg width="75%" height="75%" viewBox="0 0 64 64">
-              <circle cx="32" cy="32" r="26" fill="#f5e9c6" stroke="#6b5335" stroke-width="2"/>
-              <path d="M16,22 Q26,14 36,20 T50,26 Q44,38 34,36 T18,42 Z" fill="#8b9a6b"/>
-              <path d="M24,42 Q34,46 44,40 L40,52 Q28,54 24,42 Z" fill="#8b9a6b"/>
-            </svg>
+          <div class="cover-center">
+            <div class="globe">
+              <svg width="75%" height="75%" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" fill="#f5e9c6" stroke="#6b5335" stroke-width="2"/>
+                <path d="M16,22 Q26,14 36,20 T50,26 Q44,38 34,36 T18,42 Z" fill="#8b9a6b"/>
+                <path d="M24,42 Q34,46 44,40 L40,52 Q28,54 24,42 Z" fill="#8b9a6b"/>
+              </svg>
+            </div>
+            <div class="snitch-divider" aria-hidden="true">
+              <span class="snitch-line"></span>
+              <svg class="snitch-svg" viewBox="0 0 80 28">
+                <path d="M34,14 C24,5 12,4 4,8 C10,12 18,14 28,15 C18,17 12,20 7,23 C17,22 27,19 34,16 Z" fill="#f7df94" opacity=".9"/>
+                <path d="M46,14 C56,5 68,4 76,8 C70,12 62,14 52,15 C62,17 68,20 73,23 C63,22 53,19 46,16 Z" fill="#f7df94" opacity=".9"/>
+                <circle cx="40" cy="15" r="5.5" fill="#f2c95c" stroke="#8a5e14" stroke-width="1.2"/>
+                <path d="M36,14 Q40,11 44,14" fill="none" stroke="#fff4cc" stroke-width="1"/>
+              </svg>
+              <span class="snitch-line"></span>
+            </div>
+            <div class="cover-note">&#10022; &ldquo;Some time in December 26, 2026...&rdquo; &#10022;</div>
           </div>
           <div class="hint">Tap or Swipe to Open</div>
         </div>
@@ -934,17 +1018,17 @@ function buildBook(startPage = 0, flipToAfter = null) {
         <button class="pill ${sort==='event'?'active':''}" data-action="sort" data-sort="event">By Event</button>
       </div>
     ` : `
-      <h2>${sort==='date'?'Moments by Date':'Moments by Event'}</h2>
+      <h2>&#10022; ${sort==='date'?'Moments by Date':'Moments by Event'}</h2>
       <button class="pill pill-add" data-action="new-event">+ Event</button>
     `);
 
     const ftrHtml = portrait ? `
       <button class="corner-turn" data-action="prev-page">&#10094; Prev</button>
-      <span>PAGE ${p + 1} / ${padThumb}</span>
+      <span>&#10022; ${p + 1} / ${padThumb} &#10022;</span>
       <button class="corner-turn" data-action="next-page">Next &#10095;</button>
     ` : (isLeft ? `
       <button class="corner-turn" data-action="prev-page">&#10094; Prev</button>
-      <span>TABLE OF CONTENTS &bull; ${p + 1}</span>
+      <span>TABLE OF CONTENTS &#10022; ${p + 1}</span>
     ` : `
       <span>PAGE ${p + 1} OF ${padThumb}</span>
       <button class="corner-turn" data-action="next-page">Next &#10095;</button>
@@ -1042,7 +1126,7 @@ function buildBook(startPage = 0, flipToAfter = null) {
 
         const evFtrHtml = portrait ? `
           <button class="corner-turn" data-action="prev-page">&#10094; Prev</button>
-          <span>${p + 1} / ${padEv}</span>
+          <span>&#10022; ${p + 1} / ${padEv} &#10022;</span>
           <button class="corner-turn" data-action="next-page">Next &#10095;</button>
         ` : (isLeft ? `
           <button class="corner-turn" data-action="prev-page">&#10094; Prev</button>
@@ -1076,26 +1160,28 @@ function buildBook(startPage = 0, flipToAfter = null) {
       returnPg.innerHTML = `
         <div class="page-inner">
           <div class="toc-return-box">
-            <p>End of "${escapeHtml(ev.event)}"</p>
+            <p>&#10022; End of "${escapeHtml(ev.event)}" &#10022;</p>
             <button class="toc-btn" data-action="go-page" data-page="1">&#8592; Back to Table of Contents</button>
             <button class="del-event-btn" data-action="del-event" data-id="${ev.id}">&#128465; Delete This Event</button>
           </div>
           <div class="ftr">
             <button class="corner-turn" data-action="prev-page">&#10094; Prev</button>
-            <span>END</span>
+            <span>END &#10022;</span>
           </div>
         </div>`;
       container.appendChild(returnPg);
     }
   }
 
-  // 4. BACK COVER
+  // 4. BACK COVER — Classic Up Quote + Hogwarts Wax Seal & Mischief Managed
   const backEl = document.createElement('div');
   backEl.className = 'pf-page page-cover';
   backEl.dataset.density = 'hard';
   backEl.innerHTML = `
-    <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#f7e2a4;font-family:'Indie Flower',cursive;font-size:1.55rem;text-align:center;padding:20px;line-height:1.35;">
-      "Thanks for the adventure —<br>now go have a new one!"
+    <div class="back-cover-inner">
+      <div class="back-quote">"Thanks for the adventure &mdash;<br>now go have a new one!"</div>
+      <div class="wax-seal">&#10022;</div>
+      <div class="mischief">Mischief Managed &#10022;</div>
     </div>`;
   container.appendChild(backEl);
 
@@ -1138,7 +1224,6 @@ function buildBook(startPage = 0, flipToAfter = null) {
   }
 }
 
-/* Rebuild cleanly when screen orientation or size changes significantly */
 let resizeTimer = null;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
@@ -1400,7 +1485,6 @@ function renderModalPhoto(slideDir = 0) {
     imgEl.style.display = 'block';
   }
 
-  // Preload adjacent images for instant Instagram-like swiping
   [photoIndex - 1, photoIndex + 1].forEach(adj => {
     if (adj >= 0 && adj < total && !isVideoItem(ev.photos[adj])) {
       const pre = new Image();
@@ -1408,7 +1492,6 @@ function renderModalPhoto(slideDir = 0) {
     }
   });
 
-  // Carousel Dots
   const dotsEl = document.getElementById('igDots');
   if (total <= 1) {
     dotsEl.innerHTML = '';
@@ -1447,7 +1530,6 @@ function navigateModalPhoto(delta) {
   renderModalPhoto(delta);
 }
 
-/* Toggle Favorite / Like (Instant UI + Background Firestore Save) */
 async function toggleLikeCurrentPhoto(forceTrue = false) {
   if (!currentModalPhoto) return;
   const { eventId, photoIndex } = currentModalPhoto;
@@ -1477,7 +1559,7 @@ function triggerHeartPop() {
   heart.classList.add('animate');
 }
 
-/* Live Drag-to-Swipe (Touch + Mouse) & Double-Tap to Heart inside Fullscreen Viewer */
+/* Live Drag-to-Swipe (Touch + Mouse) & Double-Tap to Heart */
 const igStage = document.getElementById('igMediaStage');
 const igInner = document.getElementById('igMediaInner');
 let dragActive = false, dragStartX = 0, dragStartY = 0, dragDx = 0, lastStageTap = 0;
@@ -1541,7 +1623,7 @@ window.addEventListener('mouseup', (e) => {
   if (dragActive) endStageDrag(e.target);
 });
 
-/* Keyboard Arrow Support for BOTH the Photo Viewer AND the Book Pages */
+/* Keyboard Arrow Support for Both Viewer and Book */
 window.addEventListener('keydown', (e) => {
   if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
 
@@ -1552,10 +1634,9 @@ window.addEventListener('keydown', (e) => {
     return;
   }
 
-  // Flip book pages with Left/Right arrow keys when no modal is open
   if (document.querySelector('.overlay-modal.active')) return;
   if (e.key === 'ArrowRight' && pageFlip) pageFlip.flipNext();
-  else if (e.key === 'ArrowLeft' && pageFlip) pageFlip.flipPrev();
+  else if (e.key === 'ArrowLeft') goPrevPage();
 });
 
 function downloadCurrentModalPhoto() {
@@ -1634,7 +1715,7 @@ function minimizePhoto() {
 
 /* Initial Load from Firebase Firestore */
 async function initApp() {
-  showLoading("Opening Our Adventure Book...", "Loading saved memories");
+  showLoading("Lumos... Opening Our Adventure Book", "Loading saved memories");
   try {
     const snapshot = await eventsCol.get();
     data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));

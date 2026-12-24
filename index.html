@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Our Adventure Book</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Indie+Flower&family=Special+Elite&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
@@ -12,14 +12,18 @@
   *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
   input,textarea{user-select:text;-webkit-user-select:text}
   body{
-    min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
     background:radial-gradient(circle at 50% 45%,#634621 0%,#352311 55%,#1f140a 100%);
-    font-family:'Special Elite',monospace;overflow:hidden;padding:12px;
+    font-family:'Special Elite',monospace;overflow:hidden;padding:10px;
   }
 
   .book-container{
     width:min(900px, 95vw, 125vh);
     display:flex;justify-content:center;align-items:center;
+  }
+  @media (max-width: 768px){
+    body{padding:8px 6px}
+    .book-container{width:min(430px, 95vw)}
   }
 
   /* Hardcover Front & Back */
@@ -29,7 +33,7 @@
     box-shadow:inset 0 0 28px rgba(0,0,0,.6);
     overflow:hidden;
   }
-  .cover-layout{display:flex;width:100%;height:100%}
+  .cover-layout{display:flex;width:100%;height:100%;cursor:pointer}
   .spine{
     width:13%;height:100%;background:linear-gradient(90deg,#8a2219,#b83227,#8a2219);
     border-right:2px solid #24150e;position:relative;display:flex;flex-direction:column;
@@ -51,16 +55,16 @@
     font-family:'Cinzel',serif;font-weight:900;text-align:center;line-height:1.05;letter-spacing:1px;
     text-shadow:1.5px 1.5px 0 #1f120b;
   }
-  .l1{font-size:clamp(.95rem,2.3vw,1.9rem);display:block}
-  .l2{font-size:clamp(.8rem,1.9vw,1.6rem);display:block;margin:2px 0}
-  .l3{font-size:clamp(1rem,2.5vw,2.1rem);display:block}
+  .l1{font-size:clamp(1.2rem,3.6vw,1.9rem);display:block}
+  .l2{font-size:clamp(1rem,3vw,1.6rem);display:block;margin:2px 0}
+  .l3{font-size:clamp(1.3rem,3.8vw,2.1rem);display:block}
   .g{color:#f5c84c}.r{color:#d94b3b}.t{color:#66a897}.c{color:#faebbf}.o{color:#e88c38}
   .globe{
-    width:clamp(32px,5.5vw,56px);height:clamp(32px,5.5vw,56px);border-radius:50%;
+    width:clamp(42px,10vw,58px);height:clamp(42px,10vw,58px);border-radius:50%;
     background:radial-gradient(#fdf5d7,#d9c184);border:2px solid #f2c95c;
     display:flex;align-items:center;justify-content:center;
   }
-  .hint{font-family:'Special Elite',monospace;font-size:clamp(.55rem,1vw,.72rem);color:#f7e2a4;letter-spacing:1px;text-transform:uppercase}
+  .hint{font-family:'Special Elite',monospace;font-size:clamp(.62rem,2.2vw,.74rem);color:#f7e2a4;letter-spacing:1px;text-transform:uppercase}
 
   /* Inner Sun-Kissed Vintage Yellow Parchment Pages */
   .my-page{
@@ -72,21 +76,21 @@
     overflow:hidden;
   }
   .page-inner{
-    width:100%;height:100%;padding:clamp(8px,3.2%,16px);display:flex;flex-direction:column;
+    width:100%;height:100%;padding:clamp(10px,3.2%,16px);display:flex;flex-direction:column;
   }
 
   .hdr{
-    display:flex;justify-content:space-between;align-items:center;gap:4px;
-    border-bottom:1.5px dashed #cfa853;padding-bottom:4px;margin-bottom:6px;flex-shrink:0;
+    display:flex;justify-content:space-between;align-items:center;gap:6px;
+    border-bottom:1.5px dashed #cfa853;padding-bottom:5px;margin-bottom:6px;flex-shrink:0;
   }
   .hdr h2{
-    font-family:'Indie Flower',cursive;font-size:clamp(.9rem,1.8vw,1.25rem);color:#261a0e;
+    font-family:'Indie Flower',cursive;font-size:clamp(1rem,2.6vw,1.28rem);color:#261a0e;
     text-shadow:.35px 0 0 #261a0e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  .pills{display:flex;gap:3px;flex-shrink:0}
+  .pills{display:flex;gap:4px;flex-shrink:0;align-items:center}
   .pill{
     font-family:'Special Elite',monospace;background:rgba(184,136,36,.16);border:1px solid #c49c49;color:#2b1d12;
-    padding:3px 6px 2px;border-radius:4px;font-size:clamp(.48rem,.9vw,.64rem);cursor:pointer;
+    padding:4px 7px 3px;border-radius:4px;font-size:clamp(.56rem,1.8vw,.66rem);cursor:pointer;
   }
   .pill.active{background:#b83227;color:#fff;border-color:#b83227}
   .pill-nav{background:#472d19;color:#fdf0c4;border-color:#472d19}
@@ -94,9 +98,9 @@
 
   /* Subtle Corner Delete Button on Cards */
   .card-del-btn{
-    position:absolute;top:4px;right:4px;width:21px;height:21px;border-radius:50%;
+    position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;
     background:rgba(184,50,39,.9);color:#fff;border:1.5px solid #fffdf7;
-    font-family:'Special Elite',monospace;font-size:.75rem;line-height:1;
+    font-family:'Special Elite',monospace;font-size:.78rem;line-height:1;
     display:flex;align-items:center;justify-content:center;cursor:pointer;
     opacity:0;transition:opacity .2s ease, transform .2s ease, background .2s ease;
     z-index:20;box-shadow:0 2px 5px rgba(0,0,0,.35);
@@ -105,40 +109,38 @@
   .instax:hover .card-del-btn,
   .slot:hover .card-del-btn{opacity:1}
   @media (hover: none){
-    .card-del-btn{opacity:.85}
+    .card-del-btn{opacity:.82}
   }
 
-  /* Instax Thumbnail Grid (Table of Contents: 4 per Page) with Tilt + Enlarge Hover */
+  /* Instax Thumbnail Grid (Table of Contents: 4 per Page) */
   .grid{
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
-    gap:clamp(8px,1.6vw,12px);flex:1;min-height:0;min-width:0;padding:8px 6px;overflow:visible;
+    gap:clamp(8px,2vw,12px);flex:1;min-height:0;min-width:0;padding:6px 4px;overflow:visible;
   }
   .instax{
     background:linear-gradient(180deg,#fffef9 0%,#fcf6e3 100%);
-    padding:6px 6px 8px;border-radius:2px;box-shadow:0 3px 8px rgba(72,48,14,.22);
+    padding:6px 6px 8px;border-radius:3px;box-shadow:0 3px 8px rgba(72,48,14,.22);
     border:1px solid #e6cf8f;cursor:pointer;text-align:center;position:relative;z-index:1;
     display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;
     transition:transform .24s cubic-bezier(.22,1,.36,1), box-shadow .24s ease, border-color .24s ease;
   }
-  .instax:nth-child(odd){transform:rotate(-1.4deg)}
-  .instax:nth-child(even){transform:rotate(1.4deg)}
-  .instax:nth-child(odd):hover{
-    transform:scale(1.07) rotate(2.8deg) translateY(-3px);
-    box-shadow:0 10px 20px rgba(64,42,10,.34);
-    border-color:#dfb03b;
-    z-index:15;
-  }
-  .instax:nth-child(even):hover{
-    transform:scale(1.07) rotate(-2.8deg) translateY(-3px);
-    box-shadow:0 10px 20px rgba(64,42,10,.34);
-    border-color:#dfb03b;
-    z-index:15;
+  .instax:nth-child(odd){transform:rotate(-1.2deg)}
+  .instax:nth-child(even){transform:rotate(1.2deg)}
+  @media (hover: hover){
+    .instax:nth-child(odd):hover{
+      transform:scale(1.06) rotate(2.2deg) translateY(-3px);
+      box-shadow:0 10px 20px rgba(64,42,10,.34);border-color:#dfb03b;z-index:15;
+    }
+    .instax:nth-child(even):hover{
+      transform:scale(1.06) rotate(-2.2deg) translateY(-3px);
+      box-shadow:0 10px 20px rgba(64,42,10,.34);border-color:#dfb03b;z-index:15;
+    }
   }
 
   /* Slideshow Thumbnail Wrapper */
   .instax-thumb-wrap{
     position:relative;flex:1;min-height:0;width:100%;overflow:hidden;
-    background:#efe2be;border:1px solid rgba(72,48,14,.14);
+    background:#efe2be;border:1px solid rgba(72,48,14,.14);border-radius:1px;
   }
   .instax-thumb-wrap img{
     position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
@@ -146,47 +148,65 @@
   }
   .instax-thumb-wrap img.active{opacity:1;z-index:1}
 
+  /* Subtle IG-style Photo Count Pill on Event Cover */
+  .count-pill{
+    position:absolute;bottom:5px;right:5px;z-index:5;
+    background:rgba(31,20,10,.72);color:#fdf0c4;
+    font-family:'Special Elite',monospace;font-size:.55rem;letter-spacing:.3px;
+    padding:2px 6px 1px;border-radius:10px;border:1px solid rgba(242,201,92,.45);
+    pointer-events:none;
+  }
+
   .instax-main{
-    font-family:'Indie Flower',cursive;font-size:clamp(.68rem,1.25vw,.95rem);color:#1f160c;
+    font-family:'Indie Flower',cursive;font-size:clamp(.78rem,2.4vw,.98rem);color:#1f160c;
     text-shadow:.3px 0 0 #1f160c;margin-top:5px;line-height:1.08;flex-shrink:0;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  .instax-sub{font-family:'Special Elite',monospace;font-size:clamp(.48rem,.82vw,.62rem);color:#664e2b;margin-top:2px;flex-shrink:0}
+  .instax-sub{font-family:'Special Elite',monospace;font-size:clamp(.52rem,1.6vw,.62rem);color:#664e2b;margin-top:2px;flex-shrink:0}
 
-  /* 4 Instax Photos/Videos per Page (2x2 Grid = 8 per 2-Page Spread) */
+  /* 4 Instax Photos/Videos per Page */
   .photo-stack{
     flex:1;min-height:0;min-width:0;display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
-    gap:clamp(8px,1.6%,12px);padding:4px 2px;
+    gap:clamp(8px,2%,12px);padding:4px 2px;
   }
   .slot{
     background:linear-gradient(180deg,#fffef9 0%,#fcf6e4 100%);
     padding:6px 6px 0 6px;
     box-shadow:0 3px 8px rgba(64,42,12,.22);
-    border:1px solid #e6d298;
-    border-radius:2px;
+    border:1px solid #e6d298;border-radius:3px;
     display:flex;flex-direction:column;
     height:100%;min-height:0;min-width:0;cursor:zoom-in;text-align:center;position:relative;
     transition:transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s ease, border-color .2s ease;
   }
-  .slot:nth-child(odd){transform:rotate(-.75deg)}
-  .slot:nth-child(even){transform:rotate(.75deg)}
-  .slot:hover{
-    transform:scale(1.04) rotate(0deg);
-    box-shadow:0 8px 18px rgba(64,42,12,.32);
-    border-color:#dfb03b;
-    z-index:8;
+  .slot:nth-child(odd){transform:rotate(-.65deg)}
+  .slot:nth-child(even){transform:rotate(.65deg)}
+  @media (hover: hover){
+    .slot:hover{
+      transform:scale(1.04) rotate(0deg);
+      box-shadow:0 8px 18px rgba(64,42,12,.32);border-color:#dfb03b;z-index:8;
+    }
   }
   .slot-img-wrap{
     position:relative;flex:1;min-height:0;width:100%;overflow:hidden;background:#efe2be;
-    border:1px solid rgba(72,48,14,.16);
+    border:1px solid rgba(72,48,14,.16);border-radius:1px;
   }
   .slot-img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+
+  /* Favorited Heart Badge on Instax Photo */
+  .slot-heart-badge{
+    position:absolute;bottom:5px;right:5px;z-index:6;
+    width:20px;height:20px;border-radius:50%;
+    background:rgba(255,253,245,.9);color:#d93829;
+    display:none;align-items:center;justify-content:center;
+    font-size:.72rem;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none;
+  }
+  .slot-heart-badge.liked{display:flex}
 
   /* Video Play Badge Overlay */
   .play-badge{
     position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-    width:clamp(28px,4vw,42px);height:clamp(28px,4vw,42px);border-radius:50%;
+    width:clamp(28px,6vw,42px);height:clamp(28px,6vw,42px);border-radius:50%;
     background:rgba(38,24,12,.72);border:2px solid #fdf0c4;
     display:flex;align-items:center;justify-content:center;
     box-shadow:0 3px 10px rgba(0,0,0,.45);pointer-events:none;
@@ -205,7 +225,7 @@
     display:flex;align-items:center;justify-content:center;padding:0 4px;
   }
   .note{
-    font-family:'Indie Flower',cursive;font-size:clamp(.62rem,1.05vw,.84rem);color:#1f160c;
+    font-family:'Indie Flower',cursive;font-size:clamp(.68rem,2vw,.84rem);color:#1f160c;
     text-shadow:.2px 0 0 #1f160c;line-height:1.05;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
   }
@@ -218,40 +238,40 @@
     color:#593e18;transition:background .2s,border-color .2s,transform .2s;
   }
   .add-slot:hover{background:rgba(255,252,235,.9);border-color:#9e731e;transform:scale(1.03)}
-  .add-slot svg{width:clamp(22px,3.2vw,32px);height:clamp(22px,3.2vw,32px);stroke:#593e18;fill:none;stroke-width:1.8}
-  .add-slot span{font-family:'Indie Flower',cursive;font-size:clamp(.78rem,1.3vw,1rem);text-shadow:.25px 0 0 #593e18}
+  .add-slot svg{width:clamp(24px,6vw,32px);height:clamp(24px,6vw,32px);stroke:#593e18;fill:none;stroke-width:1.8}
+  .add-slot span{font-family:'Indie Flower',cursive;font-size:clamp(.82rem,2.4vw,1rem);text-shadow:.25px 0 0 #593e18}
 
   /* End-of-Event Return to TOC Page */
   .toc-return-box{
     flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
     text-align:center;gap:10px;color:#1f160c;
   }
-  .toc-return-box p{font-family:'Indie Flower',cursive;font-size:clamp(1.1rem,2.1vw,1.55rem);text-shadow:.35px 0 0 #1f160c}
+  .toc-return-box p{font-family:'Indie Flower',cursive;font-size:clamp(1.15rem,3.5vw,1.55rem);text-shadow:.35px 0 0 #1f160c}
   .toc-btn{
-    font-family:'Special Elite',monospace;background:#472d19;color:#fdf0c4;border:1px solid #f2c95c;padding:7px 14px 5px;
-    border-radius:6px;font-size:.74rem;cursor:pointer;
+    font-family:'Special Elite',monospace;background:#472d19;color:#fdf0c4;border:1px solid #f2c95c;padding:8px 16px 6px;
+    border-radius:6px;font-size:.76rem;cursor:pointer;
   }
   .del-event-btn{
     font-family:'Special Elite',monospace;background:transparent;color:#9e2a20;border:1px dashed #b83227;
-    padding:6px 12px 4px;border-radius:6px;font-size:.68rem;cursor:pointer;margin-top:6px;
+    padding:6px 12px 4px;border-radius:6px;font-size:.7rem;cursor:pointer;margin-top:6px;
     transition:background .2s,color .2s;
   }
   .del-event-btn:hover{background:#b83227;color:#fff}
 
   .ftr{
     font-family:'Special Elite',monospace;margin-top:4px;padding-top:4px;border-top:1.5px dashed #cfa853;
-    display:flex;justify-content:space-between;font-size:clamp(.48rem,.88vw,.62rem);color:#664e2b;flex-shrink:0;
+    display:flex;justify-content:space-between;font-size:clamp(.52rem,1.7vw,.62rem);color:#664e2b;flex-shrink:0;
   }
 
-  /* Bottom Navigation Bar - Hidden on Cover Page */
+  /* Bottom Navigation Bar */
   .bar{
-    margin-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;
+    margin-top:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;
     opacity:0;pointer-events:none;transition:opacity .3s ease;
   }
   .bar.show{opacity:1;pointer-events:auto}
   .btn{
     font-family:'Special Elite',monospace;background:rgba(253,240,196,.14);border:1px solid rgba(242,201,92,.75);color:#fdf0c4;
-    padding:7px 12px 5px;border-radius:6px;font-size:.74rem;cursor:pointer;
+    padding:8px 12px 6px;border-radius:6px;font-size:clamp(.68rem,2.3vw,.75rem);cursor:pointer;
     transition:background .2s ease;
   }
   .btn:hover{background:rgba(242,201,92,.26)}
@@ -259,57 +279,124 @@
   /* Shared Translucent Overlay */
   .overlay-modal{
     position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
-    background:rgba(28, 19, 10, 0.65);padding:16px;
+    background:rgba(20, 13, 6, 0.82);padding:12px;
   }
   .overlay-modal.active{display:flex}
 
-  /* Fullscreen Instax Photo / Video Card */
-  .modal-card{
+  /* === INSTAGRAM-INSPIRED SCRAPBOOK POST VIEWER === */
+  .ig-card{
     background:linear-gradient(180deg,#fffef9 0%,#fcf4dc 100%);
-    padding:12px 12px 16px;border-radius:3px;border:1.5px solid #e6cd8a;
-    box-shadow:0 24px 55px rgba(0,0,0,.78);max-width:min(88vw, 760px);max-height:90vh;
-    display:flex;flex-direction:column;align-items:center;
+    border-radius:10px;border:1.5px solid #e6cd8a;
+    box-shadow:0 24px 60px rgba(0,0,0,.85);
+    width:min(94vw, 540px);max-height:92dvh;
+    display:flex;flex-direction:column;overflow:hidden;
   }
-  .modal-card img,
-  .modal-card video{
-    max-width:100%;max-height:62vh;object-fit:contain;
-    border:1px solid rgba(72,48,14,.18);
-    background:#1a120a;
+  .ig-header{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:10px 14px;border-bottom:1px dashed #dfbe72;flex-shrink:0;
   }
+  .ig-title-group{min-width:0}
+  .ig-event-name{
+    font-family:'Indie Flower',cursive;font-size:1.15rem;color:#1f160c;
+    text-shadow:.25px 0 0 #1f160c;line-height:1.1;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .ig-event-date{font-family:'Special Elite',monospace;font-size:.6rem;color:#7a5f37;margin-top:2px}
+  .ig-header-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .ig-counter{
+    font-family:'Special Elite',monospace;font-size:.66rem;
+    background:#472d19;color:#fdf0c4;padding:3px 8px 2px;border-radius:12px;
+  }
+  .ig-close{
+    width:28px;height:28px;border-radius:50%;border:1px solid #cfa853;
+    background:rgba(184,136,36,.12);color:#2b1d12;font-size:1.1rem;line-height:1;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .ig-close:hover{background:#b83227;color:#fff;border-color:#b83227}
+
+  /* Swipeable Media Stage */
+  .ig-media-stage{
+    position:relative;width:100%;background:#181008;
+    display:flex;align-items:center;justify-content:center;
+    min-height:240px;max-height:58dvh;overflow:hidden;touch-action:pan-y;
+  }
+  .ig-media-stage img,
+  .ig-media-stage video{
+    max-width:100%;max-height:58dvh;width:auto;height:auto;object-fit:contain;display:block;
+  }
+  .ig-nav-btn{
+    position:absolute;top:50%;transform:translateY(-50%);z-index:10;
+    width:34px;height:34px;border-radius:50%;
+    background:rgba(255,252,240,.84);color:#2b1d12;border:1px solid #d4b468;
+    font-size:1rem;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4);
+    transition:transform .15s ease, background .15s ease;
+  }
+  .ig-nav-btn:hover{background:#fff;transform:translateY(-50%) scale(1.08)}
+  .ig-nav-prev{left:10px}
+  .ig-nav-next{right:10px}
+  .ig-nav-btn.hidden{display:none}
+
+  /* Double-Tap Pop Heart Animation */
+  .ig-heart-pop{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);
+    font-size:5rem;color:#fff;text-shadow:0 4px 20px rgba(217,56,41,.85);
+    pointer-events:none;z-index:15;opacity:0;
+  }
+  .ig-heart-pop.animate{animation:heartBurst .75s cubic-bezier(.18,.89,.32,1.28) forwards}
+  @keyframes heartBurst{
+    0%{transform:translate(-50%,-50%) scale(0);opacity:0}
+    25%{transform:translate(-50%,-50%) scale(1.18);opacity:1}
+    55%{transform:translate(-50%,-50%) scale(.95);opacity:1}
+    100%{transform:translate(-50%,-50%) scale(1.25);opacity:0}
+  }
+
+  /* Carousel Dots */
+  .ig-dots{
+    display:flex;justify-content:center;align-items:center;gap:5px;
+    padding:8px 12px 2px;flex-shrink:0;
+  }
+  .ig-dot{
+    width:6px;height:6px;border-radius:50%;background:#d9c28b;transition:all .2s ease;
+  }
+  .ig-dot.active{width:8px;height:8px;background:#b83227}
+
+  /* Instagram-style Icon Action Bar */
+  .ig-actions{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:6px 14px 4px;flex-shrink:0;
+  }
+  .ig-actions-left{display:flex;align-items:center;gap:14px}
+  .ig-icon-btn{
+    background:none;border:none;cursor:pointer;padding:4px;
+    display:flex;align-items:center;gap:4px;color:#3d2814;
+    font-family:'Special Elite',monospace;font-size:.7rem;
+    transition:transform .15s ease, color .15s ease;
+  }
+  .ig-icon-btn:active{transform:scale(.9)}
+  .ig-icon-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .ig-icon-btn.liked{color:#d93829}
+  .ig-icon-btn.liked svg{fill:#d93829;stroke:#d93829}
+  .ig-icon-btn.danger:hover{color:#b83227}
+
+  /* Caption & Inline Editor */
+  .ig-caption-wrap{padding:4px 14px 14px;flex-shrink:0}
   .modal-caption{
-    font-family:'Indie Flower',cursive;font-size:clamp(1.15rem,2.3vw,1.55rem);color:#1f160c;
-    text-shadow:.3px 0 0 #1f160c;margin-top:10px;text-align:center;min-height:18px;
+    font-family:'Indie Flower',cursive;font-size:clamp(1.1rem,3.4vw,1.38rem);color:#1f160c;
+    text-shadow:.25px 0 0 #1f160c;line-height:1.25;min-height:16px;word-break:break-word;
   }
-  .modal-caption:empty{margin-top:8px;min-height:10px}
+  .modal-caption.empty-hint{
+    font-family:'Special Elite',monospace;font-size:.66rem;color:#8c7148;text-shadow:none;
+  }
   .caption-edit-row{
-    display:none;width:100%;max-width:440px;margin-top:10px;gap:6px;align-items:center;
+    display:none;width:100%;margin-top:8px;gap:6px;align-items:center;
   }
   .caption-edit-row.active{display:flex}
   .caption-edit-row input{
     flex:1;min-width:0;font-family:'Indie Flower',cursive;font-size:1.1rem;
-    padding:5px 10px;border-radius:5px;border:1.5px solid #cfa853;background:#fff;color:#1f160c;outline:none;
+    padding:6px 10px;border-radius:5px;border:1.5px solid #cfa853;background:#fff;color:#1f160c;outline:none;
   }
   .caption-edit-row input:focus{border-color:#b83227}
-  .modal-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}
-  .min-btn{
-    font-family:'Special Elite',monospace;background:#472d19;color:#fdf0c4;border:1px solid #f2c95c;
-    padding:6px 14px 4px;border-radius:5px;font-size:.74rem;cursor:pointer;
-  }
-  .dl-btn{
-    font-family:'Special Elite',monospace;background:#4c7a6d;color:#fffdf5;border:1px solid #35594f;
-    padding:6px 12px 4px;border-radius:5px;font-size:.74rem;cursor:pointer;
-  }
-  .dl-btn:hover{background:#3b6156}
-  .edit-btn{
-    font-family:'Special Elite',monospace;background:#c99227;color:#fffdf5;border:1px solid #a67418;
-    padding:6px 12px 4px;border-radius:5px;font-size:.74rem;cursor:pointer;
-  }
-  .edit-btn:hover{background:#ab7a1c}
-  .del-btn{
-    font-family:'Special Elite',monospace;background:#b83227;color:#fff;border:1px solid #8a2219;
-    padding:6px 14px 4px;border-radius:5px;font-size:.74rem;cursor:pointer;
-  }
-  .del-btn:hover{background:#96241b}
 
   /* Create New Event & Confirm Modal Form */
   .event-form-card{
@@ -362,30 +449,62 @@
 
 <div class="bar" id="bar">
   <button class="btn" onclick="goToPage(0)">&#8592; Cover</button>
-  <button class="btn" onclick="goToPage(1)">Table of Contents</button>
-  <button class="btn" onclick="openNewEventModal()">+ New Event</button>
+  <button class="btn" onclick="goToPage(1)">Contents</button>
+  <button class="btn" onclick="openNewEventModal()">+ Event</button>
   <button class="btn" onclick="pageFlip && pageFlip.flipPrev()">&#10094; Prev</button>
   <button class="btn" onclick="pageFlip && pageFlip.flipNext()">Next &#10095;</button>
 </div>
 
 <input type="file" id="addPhotoInput" accept="image/*,video/*" multiple hidden>
 
-<!-- Fullscreen Instax Photo / Video Modal -->
+<!-- Instagram-Inspired Fullscreen Photo / Video Post Viewer -->
 <div class="overlay-modal" id="photoModal" onclick="minimizePhoto()">
-  <div class="modal-card" onclick="event.stopPropagation()">
-    <img id="modalImg" src="" alt="" style="display:none">
-    <video id="modalVideo" controls playsinline style="display:none"></video>
-    <div class="modal-caption" id="modalCap"></div>
-    <form class="caption-edit-row" id="captionEditForm">
-      <input type="text" id="captionInput" placeholder="Write a note (leave blank for none)...">
-      <button type="submit" class="btn-save">Save</button>
-      <button type="button" class="btn-cancel" onclick="cancelEditCaption()">Cancel</button>
-    </form>
-    <div class="modal-actions">
-      <button class="min-btn" onclick="minimizePhoto()">&#10530; Minimize</button>
-      <button class="dl-btn" onclick="downloadCurrentModalPhoto()">&#11015; Download</button>
-      <button class="edit-btn" onclick="startEditCaption()">&#9998; Edit Caption</button>
-      <button class="del-btn" onclick="deleteCurrentModalPhoto()">&#128465; Delete</button>
+  <div class="ig-card" onclick="event.stopPropagation()">
+    <div class="ig-header">
+      <div class="ig-title-group">
+        <div class="ig-event-name" id="igEventName"></div>
+        <div class="ig-event-date" id="igEventDate"></div>
+      </div>
+      <div class="ig-header-right">
+        <span class="ig-counter" id="igCounter">1 / 1</span>
+        <button class="ig-close" onclick="minimizePhoto()" title="Close">&times;</button>
+      </div>
+    </div>
+
+    <div class="ig-media-stage" id="igMediaStage">
+      <button class="ig-nav-btn ig-nav-prev" id="igPrevBtn" onclick="navigateModalPhoto(-1)" title="Previous">&#10094;</button>
+      <img id="modalImg" src="" alt="" style="display:none">
+      <video id="modalVideo" controls playsinline style="display:none"></video>
+      <div class="ig-heart-pop" id="igHeartPop">&#10084;</div>
+      <button class="ig-nav-btn ig-nav-next" id="igNextBtn" onclick="navigateModalPhoto(1)" title="Next">&#10095;</button>
+    </div>
+
+    <div class="ig-dots" id="igDots"></div>
+
+    <div class="ig-actions">
+      <div class="ig-actions-left">
+        <button class="ig-icon-btn" id="igLikeBtn" onclick="toggleLikeCurrentPhoto()" title="Favorite">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+        <button class="ig-icon-btn" onclick="startEditCaption()" title="Edit Caption">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button class="ig-icon-btn" onclick="downloadCurrentModalPhoto()" title="Download Original">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+      </div>
+      <button class="ig-icon-btn danger" onclick="deleteCurrentModalPhoto()" title="Delete">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </button>
+    </div>
+
+    <div class="ig-caption-wrap">
+      <div class="modal-caption" id="modalCap"></div>
+      <form class="caption-edit-row" id="captionEditForm">
+        <input type="text" id="captionInput" placeholder="Write a memory note...">
+        <button type="submit" class="btn-save">Save</button>
+        <button type="button" class="btn-cancel" onclick="cancelEditCaption()">Cancel</button>
+      </form>
     </div>
   </div>
 </div>
@@ -467,11 +586,16 @@ let currentModalPhoto = null;
 let pendingConfirmFn = null;
 let slideshowTimer = null;
 let isFlipping = false;
+let lastIsMobile = window.innerWidth <= 768;
 
 const bookContainer = document.getElementById('bookContainer');
 const bar = document.getElementById('bar');
 const addPhotoInput = document.getElementById('addPhotoInput');
 const evPhotosInput = document.getElementById('evPhotosInput');
+
+function isMobilePortrait() {
+  return window.innerWidth <= 768;
+}
 
 function showLoading(title, sub = "Please wait") {
   document.getElementById('loadingTitle').textContent = title;
@@ -514,7 +638,6 @@ function getVideoThumbUrl(url, width = 450) {
     .replace(/\.[a-z0-9]+(?=\?|$)/i, '.jpg');
 }
 
-/* Request fast, lightweight resized images from Cloudinary for smooth page flips */
 function toResizedImageUrl(url, width = 450) {
   if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url || FALLBACK_COVER;
   return url.replace(/\/upload\/(?:f_auto,q_auto\/)?/, `/upload/w_${width},c_limit,f_auto,q_auto/`);
@@ -526,7 +649,6 @@ function getItemThumbUrl(item, width = 450) {
   return toResizedImageUrl(item.url, width);
 }
 
-/* Strip viewing compression and force direct download of the original uploaded file */
 function getOriginalDownloadUrl(url) {
   if (!url) return '';
   if (url.includes('res.cloudinary.com') && url.includes('/upload/')) {
@@ -571,7 +693,6 @@ function compressImage(file, maxDim = 3000, quality = 0.9) {
   });
 }
 
-/* Upload Photo OR Video to Cloudinary */
 async function uploadToCloudinary(file) {
   const isVideo = file.type.startsWith('video/');
   const readyFile = isVideo ? file : await compressImage(file);
@@ -593,23 +714,15 @@ async function uploadToCloudinary(file) {
   const optimizedUrl = json.secure_url.replace("/upload/", "/upload/f_auto,q_auto/");
 
   if (isVidRes) {
-    return {
-      url: optimizedUrl,
-      thumb: getVideoThumbUrl(json.secure_url, 450),
-      type: "video",
-      note: ""
-    };
+    return { url: optimizedUrl, thumb: getVideoThumbUrl(json.secure_url, 450), type: "video", note: "", liked: false };
   }
-  return {
-    url: optimizedUrl,
-    type: "image",
-    note: ""
-  };
+  return { url: optimizedUrl, type: "image", note: "", liked: false };
 }
 
 function getTocPageCount() {
   const totalTocItems = data.length + 1;
   const raw = Math.max(1, Math.ceil(totalTocItems / TOC_PER_PAGE));
+  if (isMobilePortrait()) return raw;
   return raw % 2 === 0 ? raw : raw + 1;
 }
 
@@ -623,7 +736,7 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 }
 
-/* Calm, staggered slideshow that pauses during page flips for 60fps smoothness */
+/* Calm, staggered slideshow that pauses during flips (disabled on slow mobile to keep 60fps) */
 function startThumbnailSlideshow() {
   if (slideshowTimer) {
     clearInterval(slideshowTimer);
@@ -636,7 +749,7 @@ function startThumbnailSlideshow() {
     tick++;
     const wraps = document.querySelectorAll('#flipbook .instax-slideshow');
     wraps.forEach((wrap, idx) => {
-      if ((tick + idx) % 5 !== 0) return; // Each card holds for 15 seconds (5 x 3s)
+      if ((tick + idx) % 5 !== 0) return;
       const imgs = wrap.querySelectorAll('img');
       if (imgs.length < 2) return;
       let cur = parseInt(wrap.dataset.slideIdx || '0', 10);
@@ -646,6 +759,48 @@ function startThumbnailSlideshow() {
       wrap.dataset.slideIdx = String(cur);
     });
   }, 3000);
+}
+
+/* Reliable tap handler for mobile portrait so StPageFlip never swallows taps on cards/buttons */
+let tapStartX = 0, tapStartY = 0, tapStartTime = 0, lastTouchActionAt = 0;
+bookContainer.addEventListener('touchstart', (e) => {
+  if (e.touches.length !== 1) return;
+  tapStartX = e.touches[0].clientX;
+  tapStartY = e.touches[0].clientY;
+  tapStartTime = Date.now();
+}, { passive: true });
+
+bookContainer.addEventListener('touchend', (e) => {
+  if (e.changedTouches.length !== 1) return;
+  const dx = Math.abs(e.changedTouches[0].clientX - tapStartX);
+  const dy = Math.abs(e.changedTouches[0].clientY - tapStartY);
+  const dt = Date.now() - tapStartTime;
+  if (dx < 12 && dy < 12 && dt < 350) {
+    const target = e.target.closest('[data-action]');
+    if (target) {
+      lastTouchActionAt = Date.now();
+      runBookAction(target);
+    }
+  }
+}, { passive: true });
+
+bookContainer.addEventListener('click', (e) => {
+  if (Date.now() - lastTouchActionAt < 450) return;
+  const target = e.target.closest('[data-action]');
+  if (target) runBookAction(target);
+});
+
+function runBookAction(el) {
+  const act = el.dataset.action;
+  if (act === 'open-cover') goToPage(1);
+  else if (act === 'go-page') goToPage(Number(el.dataset.page));
+  else if (act === 'sort') changeSort(el.dataset.sort);
+  else if (act === 'new-event') openNewEventModal();
+  else if (act === 'open-event') openEvent(el.dataset.id);
+  else if (act === 'del-event') confirmDeleteEvent(el.dataset.id);
+  else if (act === 'add-photo') triggerAddPhoto();
+  else if (act === 'open-photo') openFullPhoto(el.dataset.id, Number(el.dataset.idx));
+  else if (act === 'del-photo') confirmDeletePhoto(el.dataset.id, Number(el.dataset.idx));
 }
 
 function buildBook(startPage = 0, flipToAfter = null) {
@@ -659,6 +814,9 @@ function buildBook(startPage = 0, flipToAfter = null) {
     try { pageFlip.destroy(); } catch (e) {}
     pageFlip = null;
   }
+
+  const mobile = isMobilePortrait();
+  lastIsMobile = mobile;
 
   bookContainer.innerHTML = '';
   const container = document.createElement('div');
@@ -677,7 +835,7 @@ function buildBook(startPage = 0, flipToAfter = null) {
   coverEl.className = 'pf-page page-cover';
   coverEl.dataset.density = 'hard';
   coverEl.innerHTML = `
-    <div class="cover-layout">
+    <div class="cover-layout" data-action="open-cover">
       <div class="spine">
         <div class="eyelet"></div><div class="lace"></div>
         <svg class="bow" viewBox="0 0 80 60">
@@ -702,37 +860,44 @@ function buildBook(startPage = 0, flipToAfter = null) {
               <path d="M24,42 Q34,46 44,40 L40,52 Q28,54 24,42 Z" fill="#8b9a6b"/>
             </svg>
           </div>
-          <div class="hint">Drag or Tap to Open</div>
+          <div class="hint">Tap or Swipe to Open</div>
         </div>
       </div>
     </div>`;
   container.appendChild(coverEl);
 
-  // 2. TABLE OF CONTENTS (4 Items per Page = 8 per Spread + Lightweight Slideshow Thumbnails)
+  // 2. TABLE OF CONTENTS (4 Items per Page)
   for (let p = 0; p < padThumb; p++) {
     const items = tocItems.slice(p * TOC_PER_PAGE, p * TOC_PER_PAGE + TOC_PER_PAGE);
     const pg = document.createElement('div');
     pg.className = 'pf-page my-page';
     const isLeft = p % 2 === 0;
+    const hdrHtml = mobile ? `
+      <button class="pill pill-nav" data-action="go-page" data-page="0">&#8592; Cover</button>
+      <div class="pills">
+        <button class="pill ${sort==='date'?'active':''}" data-action="sort" data-sort="date">Date</button>
+        <button class="pill ${sort==='event'?'active':''}" data-action="sort" data-sort="event">Name</button>
+        <button class="pill pill-add" data-action="new-event">+ Event</button>
+      </div>
+    ` : (isLeft ? `
+      <button class="pill pill-nav" data-action="go-page" data-page="0">&#8592; Cover</button>
+      <div class="pills">
+        <button class="pill ${sort==='date'?'active':''}" data-action="sort" data-sort="date">By Date</button>
+        <button class="pill ${sort==='event'?'active':''}" data-action="sort" data-sort="event">By Event</button>
+      </div>
+    ` : `
+      <h2>${sort==='date'?'Moments by Date':'Moments by Event'}</h2>
+      <button class="pill pill-add" data-action="new-event">+ Event</button>
+    `);
+
     pg.innerHTML = `
       <div class="page-inner">
-        <div class="hdr">
-          ${isLeft ? `
-            <button class="pill pill-nav stop-flip" onclick="goToPage(0)">&#8592; Cover</button>
-            <div class="pills">
-              <button class="pill stop-flip ${sort==='date'?'active':''}" onclick="changeSort('date')">By Date</button>
-              <button class="pill stop-flip ${sort==='event'?'active':''}" onclick="changeSort('event')">By Event</button>
-            </div>
-          ` : `
-            <h2>${sort==='date'?'Moments by Date':'Moments by Event'}</h2>
-            <button class="pill pill-add stop-flip" onclick="openNewEventModal()">+ Event</button>
-          `}
-        </div>
+        <div class="hdr">${hdrHtml}</div>
         <div class="grid">
           ${items.map(i => {
             if (i.isAddEvent) {
               return `
-                <div class="add-slot stop-flip" onclick="openNewEventModal()">
+                <div class="add-slot" data-action="new-event">
                   <svg viewBox="0 0 24 24">
                     <rect x="3" y="4" width="18" height="18" rx="2"/>
                     <line x1="16" y1="2" x2="16" y2="6"/>
@@ -744,29 +909,31 @@ function buildBook(startPage = 0, flipToAfter = null) {
                   <span>+ Add Event</span>
                 </div>`;
             }
-            const slideUrls = Array.isArray(i.photos) && i.photos.length > 0
+            const photoCount = Array.isArray(i.photos) ? i.photos.length : 0;
+            const slideUrls = photoCount > 0
               ? i.photos.slice(0, MAX_SLIDESHOW_PHOTOS).map(ph => getItemThumbUrl(ph, 450))
               : [toResizedImageUrl(i.cover, 450)];
             const isSlideshow = slideUrls.length > 1;
             return `
-              <div class="instax stop-flip" onclick="openEvent('${i.id}')">
-                <button class="card-del-btn stop-flip" title="Delete Event" onclick="event.stopPropagation(); confirmDeleteEvent('${i.id}')">&times;</button>
+              <div class="instax" data-action="open-event" data-id="${i.id}">
+                <button class="card-del-btn" title="Delete Event" data-action="del-event" data-id="${i.id}">&times;</button>
                 <div class="instax-thumb-wrap ${isSlideshow ? 'instax-slideshow' : ''}" data-slide-idx="0">
                   ${slideUrls.map((url, sIdx) => `
                     <img src="${url}" alt="${escapeHtml(i.event)}" class="${sIdx === 0 ? 'active' : ''}" loading="lazy" decoding="async">
                   `).join('')}
+                  ${photoCount > 0 ? `<span class="count-pill">${photoCount}</span>` : ''}
                 </div>
                 <div class="instax-main">${escapeHtml(i.event)}</div>
                 <div class="instax-sub">${escapeHtml(i.dLabel)}</div>
               </div>`;
           }).join('')}
         </div>
-        <div class="ftr"><span>TABLE OF CONTENTS</span><span>PAGE ${p + 1}</span></div>
+        <div class="ftr"><span>TABLE OF CONTENTS</span><span>PAGE ${p + 1} OF ${padThumb}</span></div>
       </div>`;
     container.appendChild(pg);
   }
 
-  // 3. ONLY THE SELECTED EVENT'S PAGES (4 Instax photos/videos per page = 8 per spread)
+  // 3. SELECTED EVENT'S PHOTO PAGES (4 Instax photos/videos per page)
   if (activeEventId !== null) {
     const ev = data.find(x => x.id === activeEventId);
     if (ev) {
@@ -774,7 +941,7 @@ function buildBook(startPage = 0, flipToAfter = null) {
       const items = [...photos, { isAdd: true }];
       const perPage = 4;
       const evPagesCount = Math.ceil(items.length / perPage);
-      const padEv = evPagesCount % 2 === 0 ? evPagesCount : evPagesCount + 1;
+      const padEv = mobile ? evPagesCount : (evPagesCount % 2 === 0 ? evPagesCount : evPagesCount + 1);
 
       for (let p = 0; p < padEv; p++) {
         const quad = items.slice(p * perPage, p * perPage + perPage);
@@ -786,7 +953,7 @@ function buildBook(startPage = 0, flipToAfter = null) {
           if (!item) return '<div></div>';
           if (item.isAdd) {
             return `
-              <div class="add-slot stop-flip" onclick="triggerAddPhoto()">
+              <div class="add-slot" data-action="add-photo">
                 <svg viewBox="0 0 24 24">
                   <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                   <circle cx="12" cy="13" r="3.5"/>
@@ -800,11 +967,12 @@ function buildBook(startPage = 0, flipToAfter = null) {
           const isVid = isVideoItem(item);
           const thumbSrc = getItemThumbUrl(item, 450);
           return `
-            <div class="slot stop-flip" onclick="openFullPhoto('${ev.id}', ${globalIdx})">
-              <button class="card-del-btn stop-flip" title="Delete" onclick="event.stopPropagation(); confirmDeletePhoto('${ev.id}', ${globalIdx})">&times;</button>
+            <div class="slot" data-action="open-photo" data-id="${ev.id}" data-idx="${globalIdx}">
+              <button class="card-del-btn" title="Delete" data-action="del-photo" data-id="${ev.id}" data-idx="${globalIdx}">&times;</button>
               <div class="slot-img-wrap">
                 <img src="${thumbSrc}" alt="${safeNote || escapeHtml(ev.event)}" loading="lazy" decoding="async">
                 ${isVid ? '<div class="play-badge"></div>' : ''}
+                <div class="slot-heart-badge ${item.liked ? 'liked' : ''}" data-heart-ev="${ev.id}" data-heart-idx="${globalIdx}">&#10084;</div>
               </div>
               <div class="instax-chin">
                 ${safeNote ? `<div class="note">${safeNote}</div>` : ''}
@@ -815,9 +983,9 @@ function buildBook(startPage = 0, flipToAfter = null) {
         pg.innerHTML = `
           <div class="page-inner">
             <div class="hdr">
-              ${isLeft ? `<button class="pill pill-nav stop-flip" onclick="goToPage(1)">&#8592; Contents</button>` : ''}
+              ${(mobile || isLeft) ? `<button class="pill pill-nav" data-action="go-page" data-page="1">&#8592; Contents</button>` : ''}
               <h2>${escapeHtml(ev.event)}</h2>
-              ${!isLeft ? `<span style="font-size:.6rem;color:#664e2b">${escapeHtml(ev.dLabel)}</span>` : ''}
+              ${(!mobile && !isLeft) ? `<span style="font-size:.6rem;color:#664e2b">${escapeHtml(ev.dLabel)}</span>` : ''}
             </div>
             <div class="photo-stack">
               ${renderSlot(quad[0], 0)}
@@ -837,8 +1005,8 @@ function buildBook(startPage = 0, flipToAfter = null) {
         <div class="page-inner">
           <div class="toc-return-box">
             <p>End of "${escapeHtml(ev.event)}"</p>
-            <button class="toc-btn stop-flip" onclick="goToPage(1)">&#8592; Back to Table of Contents</button>
-            <button class="del-event-btn stop-flip" onclick="confirmDeleteEvent('${ev.id}')">&#128465; Delete This Event</button>
+            <button class="toc-btn" data-action="go-page" data-page="1">&#8592; Back to Table of Contents</button>
+            <button class="del-event-btn" data-action="del-event" data-id="${ev.id}">&#128465; Delete This Event</button>
           </div>
         </div>`;
       container.appendChild(returnPg);
@@ -855,26 +1023,23 @@ function buildBook(startPage = 0, flipToAfter = null) {
     </div>`;
   container.appendChild(backEl);
 
-  container.querySelectorAll('.stop-flip').forEach(el => {
-    ['mousedown', 'touchstart', 'pointerdown'].forEach(evt => {
-      el.addEventListener(evt, e => e.stopPropagation());
-    });
-  });
-
   pageFlip = new St.PageFlip(container, {
-    width: 440,
-    height: 550,
+    width: mobile ? 380 : 440,
+    height: mobile ? 540 : 550,
     size: 'stretch',
-    minWidth: 160,
+    minWidth: 260,
     maxWidth: 460,
-    minHeight: 200,
-    maxHeight: 575,
+    minHeight: 360,
+    maxHeight: 620,
     showCover: true,
-    usePortrait: false,
-    flippingTime: 550,
-    maxShadowOpacity: 0.35,
+    usePortrait: true,
+    drawShadow: !mobile,
+    flippingTime: mobile ? 420 : 550,
+    maxShadowOpacity: mobile ? 0.15 : 0.35,
+    swipeDistance: 40,
     mobileScrollSupport: false,
-    showPageCorners: false
+    showPageCorners: false,
+    disableFlipByClick: true
   });
 
   pageFlip.loadFromHTML(container.querySelectorAll('.pf-page'));
@@ -901,6 +1066,18 @@ function buildBook(startPage = 0, flipToAfter = null) {
   }
 }
 
+/* Rebuild cleanly only when crossing mobile <-> desktop breakpoint (e.g., rotating phone) */
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (isMobilePortrait() !== lastIsMobile) {
+      const cur = pageFlip ? pageFlip.getCurrentPageIndex() : 0;
+      buildBook(cur);
+    }
+  }, 250);
+});
+
 function goToPage(idx) {
   if (pageFlip) pageFlip.flip(idx);
 }
@@ -917,7 +1094,7 @@ function changeSort(mode) {
   buildBook(1);
 }
 
-/* Create New Event -> Upload Photos/Videos to Cloudinary -> Save to Firestore */
+/* Create New Event */
 function openNewEventModal() {
   document.getElementById('newEventForm').reset();
   document.getElementById('evDateInput').value = new Date().toISOString().split('T')[0];
@@ -1005,10 +1182,7 @@ addPhotoInput.addEventListener('change', async (e) => {
     const updatedCover = (ev.cover === FALLBACK_COVER && newItems.length > 0) ? getItemThumbUrl(newItems[0], 450) : ev.cover;
 
     showLoading("Saving...", "Updating adventure");
-    await eventsCol.doc(ev.id).update({
-      photos: updatedPhotos,
-      cover: updatedCover
-    });
+    await eventsCol.doc(ev.id).update({ photos: updatedPhotos, cover: updatedCover });
 
     ev.photos = updatedPhotos;
     ev.cover = updatedCover;
@@ -1023,7 +1197,7 @@ addPhotoInput.addEventListener('change', async (e) => {
   }
 });
 
-/* Delete Entire Event from Firestore */
+/* Delete Entire Event */
 function confirmDeleteEvent(eventId) {
   const ev = data.find(x => x.id === eventId);
   if (!ev) return;
@@ -1047,7 +1221,7 @@ function confirmDeleteEvent(eventId) {
   );
 }
 
-/* Delete Individual Photo or Video from Event in Firestore */
+/* Delete Individual Photo or Video */
 function confirmDeletePhoto(eventId, photoIndex) {
   const ev = data.find(x => x.id === eventId);
   if (!ev || !Array.isArray(ev.photos) || !ev.photos[photoIndex]) return;
@@ -1068,11 +1242,7 @@ function confirmDeletePhoto(eventId, photoIndex) {
           updatedCover = updatedPhotos.length > 0 ? getItemThumbUrl(updatedPhotos[0], 450) : FALLBACK_COVER;
         }
 
-        await eventsCol.doc(eventId).update({
-          photos: updatedPhotos,
-          cover: updatedCover
-        });
-
+        await eventsCol.doc(eventId).update({ photos: updatedPhotos, cover: updatedCover });
         ev.photos = updatedPhotos;
         ev.cover = updatedCover;
 
@@ -1088,12 +1258,30 @@ function confirmDeletePhoto(eventId, photoIndex) {
   );
 }
 
-/* Fullscreen Photo / Video Modal + Download + Optional Caption Edit */
+/* === INSTAGRAM-INSPIRED FULLSCREEN CAROUSEL VIEWER === */
 function openFullPhoto(eventId, photoIndex) {
   const ev = data.find(x => x.id === eventId);
   if (!ev || !ev.photos || !ev.photos[photoIndex]) return;
-  const item = ev.photos[photoIndex];
   currentModalPhoto = { eventId, photoIndex };
+  renderModalPhoto();
+  document.getElementById('photoModal').classList.add('active');
+}
+
+function renderModalPhoto() {
+  if (!currentModalPhoto) return;
+  const { eventId, photoIndex } = currentModalPhoto;
+  const ev = data.find(x => x.id === eventId);
+  if (!ev || !ev.photos || !ev.photos[photoIndex]) return;
+
+  const total = ev.photos.length;
+  const item = ev.photos[photoIndex];
+
+  document.getElementById('igEventName').textContent = ev.event;
+  document.getElementById('igEventDate').textContent = ev.dLabel;
+  document.getElementById('igCounter').textContent = `${photoIndex + 1} / ${total}`;
+
+  document.getElementById('igPrevBtn').classList.toggle('hidden', photoIndex <= 0);
+  document.getElementById('igNextBtn').classList.toggle('hidden', photoIndex >= total - 1);
 
   const imgEl = document.getElementById('modalImg');
   const vidEl = document.getElementById('modalVideo');
@@ -1114,10 +1302,129 @@ function openFullPhoto(eventId, photoIndex) {
     imgEl.style.display = 'block';
   }
 
-  document.getElementById('modalCap').textContent = (item.note || '').trim();
+  // Preload adjacent images for instant Instagram-like swiping
+  [photoIndex - 1, photoIndex + 1].forEach(adj => {
+    if (adj >= 0 && adj < total && !isVideoItem(ev.photos[adj])) {
+      const pre = new Image();
+      pre.src = toResizedImageUrl(ev.photos[adj].url, 1600);
+    }
+  });
+
+  // Carousel Dots (capped at 9 visible dots for clean look)
+  const dotsEl = document.getElementById('igDots');
+  if (total <= 1) {
+    dotsEl.innerHTML = '';
+  } else {
+    const maxDots = 9;
+    let start = Math.max(0, Math.min(photoIndex - Math.floor(maxDots / 2), total - maxDots));
+    let end = Math.min(total, start + maxDots);
+    let html = '';
+    for (let i = start; i < end; i++) {
+      html += `<span class="ig-dot ${i === photoIndex ? 'active' : ''}"></span>`;
+    }
+    dotsEl.innerHTML = html;
+  }
+
+  // Like State
+  document.getElementById('igLikeBtn').classList.toggle('liked', Boolean(item.liked));
+
+  // Caption
+  const capEl = document.getElementById('modalCap');
+  const cleanNote = (item.note || '').trim();
+  if (cleanNote) {
+    capEl.textContent = cleanNote;
+    capEl.classList.remove('empty-hint');
+  } else {
+    capEl.textContent = 'Double-tap photo to favorite, or tap the bubble to add a note.';
+    capEl.classList.add('empty-hint');
+  }
   cancelEditCaption();
-  document.getElementById('photoModal').classList.add('active');
 }
+
+function navigateModalPhoto(delta) {
+  if (!currentModalPhoto) return;
+  const ev = data.find(x => x.id === currentModalPhoto.eventId);
+  if (!ev || !ev.photos) return;
+  const nextIdx = currentModalPhoto.photoIndex + delta;
+  if (nextIdx < 0 || nextIdx >= ev.photos.length) return;
+  currentModalPhoto.photoIndex = nextIdx;
+  renderModalPhoto();
+}
+
+/* Toggle Favorite / Like (Instant UI + Background Firestore Save) */
+async function toggleLikeCurrentPhoto(forceTrue = false) {
+  if (!currentModalPhoto) return;
+  const { eventId, photoIndex } = currentModalPhoto;
+  const ev = data.find(x => x.id === eventId);
+  if (!ev || !ev.photos || !ev.photos[photoIndex]) return;
+
+  const newLiked = forceTrue ? true : !ev.photos[photoIndex].liked;
+  ev.photos[photoIndex].liked = newLiked;
+  document.getElementById('igLikeBtn').classList.toggle('liked', newLiked);
+
+  // Update heart badge on the book page live (no full book rebuild needed)
+  document.querySelectorAll(`[data-heart-ev="${eventId}"][data-heart-idx="${photoIndex}"]`)
+    .forEach(badge => badge.classList.toggle('liked', newLiked));
+
+  if (newLiked) triggerHeartPop();
+
+  try {
+    await eventsCol.doc(eventId).update({ photos: ev.photos });
+  } catch (err) {
+    console.error("Could not save favorite:", err);
+  }
+}
+
+function triggerHeartPop() {
+  const heart = document.getElementById('igHeartPop');
+  heart.classList.remove('animate');
+  void heart.offsetWidth; // restart animation
+  heart.classList.add('animate');
+}
+
+/* Swipe Left/Right & Double-Tap to Heart inside Fullscreen Viewer */
+const igStage = document.getElementById('igMediaStage');
+let stageTouchX = 0, stageTouchY = 0, lastStageTap = 0;
+
+igStage.addEventListener('touchstart', (e) => {
+  if (e.touches.length !== 1) return;
+  stageTouchX = e.touches[0].clientX;
+  stageTouchY = e.touches[0].clientY;
+}, { passive: true });
+
+igStage.addEventListener('touchend', (e) => {
+  if (e.changedTouches.length !== 1 || e.target.closest('button')) return;
+  const dx = e.changedTouches[0].clientX - stageTouchX;
+  const dy = e.changedTouches[0].clientY - stageTouchY;
+
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+    navigateModalPhoto(dx < 0 ? 1 : -1);
+    return;
+  }
+  if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && e.target.tagName !== 'VIDEO') {
+    const now = Date.now();
+    if (now - lastStageTap < 300) {
+      toggleLikeCurrentPhoto(true);
+      lastStageTap = 0;
+    } else {
+      lastStageTap = now;
+    }
+  }
+}, { passive: true });
+
+igStage.addEventListener('dblclick', (e) => {
+  if (e.target.closest('button') || e.target.tagName === 'VIDEO') return;
+  toggleLikeCurrentPhoto(true);
+});
+
+/* Keyboard Arrow Support in Modal */
+window.addEventListener('keydown', (e) => {
+  if (!document.getElementById('photoModal').classList.contains('active')) return;
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') navigateModalPhoto(1);
+  else if (e.key === 'ArrowLeft') navigateModalPhoto(-1);
+  else if (e.key === 'Escape') minimizePhoto();
+});
 
 function downloadCurrentModalPhoto() {
   if (!currentModalPhoto) return;
@@ -1166,7 +1473,7 @@ document.getElementById('captionEditForm').addEventListener('submit', async (e) 
     );
     await eventsCol.doc(eventId).update({ photos: updatedPhotos });
     ev.photos = updatedPhotos;
-    document.getElementById('modalCap').textContent = newNote;
+    renderModalPhoto();
 
     const curPage = pageFlip ? pageFlip.getCurrentPageIndex() : 1;
     hideLoading();

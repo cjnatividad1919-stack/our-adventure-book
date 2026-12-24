@@ -462,7 +462,7 @@ bookContainer.addEventListener('click', (e) => { if (Date.now() - lastTouchActio
 
 function runBookAction(el) {
   const act = el.dataset.action;
-  if (act === 'open-cover') goToPage(1);
+  if (act === 'open-cover') { if (pageFlip && pageFlip.getCurrentPageIndex() === 0 && !isFlipping) pageFlip.flipNext(); }
   else if (act === 'go-page') goToPage(Number(el.dataset.page));
   else if (act === 'prev-page') goPrevPage();
   else if (act === 'next-page') pageFlip && pageFlip.flipNext();

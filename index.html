@@ -11,532 +11,226 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
   input,textarea{user-select:text;-webkit-user-select:text}
-  body{
-    min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    background:radial-gradient(circle at 50% 45%,#634621 0%,#352311 55%,#1b1108 100%);
-    font-family:'Special Elite',monospace;overflow:hidden;padding:8px;position:relative;
-  }
+  body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#634621 0%,#352311 55%,#1b1108 100%);font-family:'Special Elite',monospace;overflow:hidden;padding:8px;position:relative}
 
-  /* Subtle Lumos Floating Golden Motes (Lightweight Pure CSS) */
-  .magic-dust{
-    position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
-  }
-  .mote{
-    position:absolute;color:#f7d56b;opacity:0;font-size:.65rem;
-    text-shadow:0 0 8px rgba(247,213,107,.8);
-    animation:floatMote var(--dur,11s) ease-in-out var(--delay,0s) infinite;
-  }
-  @keyframes floatMote{
-    0%,100%{transform:translateY(14px) scale(.7);opacity:0}
-    30%{opacity:.55}
-    70%{opacity:.35}
-    100%{transform:translateY(-26px) scale(1.05);opacity:0}
-  }
+  /* Ambient Harry Potter Magic */
+  .magic-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .mote{position:absolute;color:#fae084;opacity:0;font-size:.82rem;text-shadow:0 0 10px rgba(247,213,107,.95),0 0 20px rgba(247,213,107,.45);animation:floatMote var(--dur,10s) ease-in-out var(--delay,0s) infinite}
+  @keyframes floatMote{0%,100%{transform:translateY(16px) scale(.65);opacity:0}30%{opacity:.75}70%{opacity:.45}100%{transform:translateY(-30px) scale(1.1);opacity:0}}
 
-  .book-container{
-    display:flex;justify-content:center;align-items:center;flex-shrink:0;position:relative;z-index:2;
-  }
+  /* Marauder's Map Footsteps */
+  .marauder-trail{position:absolute;pointer-events:none}
+  .trail-left{left:4vw;top:14vh;transform:rotate(18deg)}
+  .trail-right{right:6vw;bottom:14vh;transform:rotate(-158deg)}
+  .footprint{position:absolute;width:14px;height:22px;opacity:0;fill:rgba(247,213,107,.34);filter:drop-shadow(0 0 4px rgba(247,213,107,.25));animation:stepFade 9s ease-in-out var(--d,0s) infinite}
+  @keyframes stepFade{0%,8%{opacity:0;transform:scale(.85) rotate(var(--r,0deg))}14%,32%{opacity:1;transform:scale(1) rotate(var(--r,0deg))}48%,100%{opacity:0;transform:scale(.95) rotate(var(--r,0deg))}}
+
+  /* Flying Golden Snitch */
+  .snitch-flyer{position:fixed;top:0;left:0;width:54px;height:26px;z-index:1;pointer-events:none;filter:drop-shadow(0 0 8px rgba(247,213,107,.75));animation:snitchFlight 22s cubic-bezier(.45,.05,.55,.95) infinite;will-change:transform}
+  .snitch-flyer .wing-l{transform-origin:24px 14px;animation:wingFlapL .14s ease-in-out infinite alternate}
+  .snitch-flyer .wing-r{transform-origin:30px 14px;animation:wingFlapR .14s ease-in-out infinite alternate}
+  @keyframes wingFlapL{from{transform:rotate(-20deg) scaleY(.92)}to{transform:rotate(22deg) scaleY(1.06)}}
+  @keyframes wingFlapR{from{transform:rotate(20deg) scaleY(.92)}to{transform:rotate(-22deg) scaleY(1.06)}}
+  @keyframes snitchFlight{0%{transform:translate3d(10vw,22vh,0) rotate(-6deg)}12%{transform:translate3d(26vw,15vh,0) rotate(5deg)}20%{transform:translate3d(25vw,17vh,0) rotate(-3deg)}36%{transform:translate3d(82vw,24vh,0) rotate(8deg)}44%{transform:translate3d(84vw,26vh,0) rotate(-4deg)}60%{transform:translate3d(76vw,76vh,0) rotate(-10deg)}74%{transform:translate3d(16vw,74vh,0) rotate(6deg)}84%{transform:translate3d(14vw,70vh,0) rotate(-4deg)}100%{transform:translate3d(10vw,22vh,0) rotate(-6deg)}}
+
+  /* Page-Flip Sparkles */
+  .sparkle-layer{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+  .flip-sparkle{position:absolute;color:#ffe68a;pointer-events:none;text-shadow:0 0 8px rgba(255,224,112,.95),0 0 14px rgba(255,190,60,.6);animation:sparkleBurst var(--sdur,820ms) cubic-bezier(.16,.84,.44,1) forwards;will-change:transform,opacity}
+  @keyframes sparkleBurst{0%{transform:translate3d(0,0,0) scale(.35) rotate(0deg);opacity:0}20%{opacity:1}100%{transform:translate3d(var(--tx),var(--ty),0) scale(1.05) rotate(var(--rot));opacity:0}}
+
+  .book-container{display:flex;justify-content:center;align-items:center;flex-shrink:0;position:relative;z-index:2}
 
   /* Hardcover Front & Back */
-  .page-cover{
-    background:radial-gradient(rgba(255,226,138,.07) 1px,transparent 0),linear-gradient(145deg,#5a3b22,#382212);
-    background-size:6px 6px,100% 100%;
-    box-shadow:inset 0 0 28px rgba(0,0,0,.6);
-    overflow:hidden;
-  }
+  .page-cover{background:radial-gradient(rgba(255,226,138,.07) 1px,transparent 0),linear-gradient(145deg,#5a3b22,#382212);background-size:6px 6px,100% 100%;box-shadow:inset 0 0 28px rgba(0,0,0,.6);overflow:hidden}
   .cover-layout{display:flex;width:100%;height:100%;cursor:pointer}
-  .spine{
-    width:13%;height:100%;background:linear-gradient(90deg,#8a2219,#b83227,#8a2219);
-    border-right:2px solid #24150e;position:relative;display:flex;flex-direction:column;
-    justify-content:space-between;align-items:center;padding:14% 0;
-  }
+  .spine{width:13%;height:100%;background:linear-gradient(90deg,#8a2219,#b83227,#8a2219);border-right:2px solid #24150e;position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:14% 0}
   .eyelet{width:10px;height:10px;border-radius:50%;background:#23140d;border:2px solid #f2c95c;z-index:2}
-  .lace{
-    position:absolute;top:16%;bottom:16%;left:50%;width:4px;transform:translateX(-50%);
-    background:repeating-linear-gradient(45deg,#664126,#664126 3px,#361f12 3px,#361f12 6px);
-  }
+  .lace{position:absolute;top:16%;bottom:16%;left:50%;width:4px;transform:translateX(-50%);background:repeating-linear-gradient(45deg,#664126,#664126 3px,#361f12 3px,#361f12 6px)}
   .bow{position:absolute;top:50%;left:45%;transform:translateY(-50%);width:44px;height:34px;z-index:4}
-
   .frame-wrap{flex:1;padding:6%;display:flex}
-  .gold-frame{
-    flex:1;border:2px solid rgba(242,201,92,.88);outline:1px solid rgba(242,201,92,.48);outline-offset:-4px;
-    padding:7% 5%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-    position:relative;
-  }
-  .corner-star{
-    position:absolute;color:rgba(242,201,92,.72);font-size:.62rem;line-height:1;pointer-events:none;
-  }
+  .gold-frame{flex:1;border:2px solid rgba(242,201,92,.88);outline:1px solid rgba(242,201,92,.48);outline-offset:-4px;padding:7% 5%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative}
+  .corner-star{position:absolute;color:rgba(242,201,92,.75);font-size:.64rem;line-height:1;pointer-events:none}
   .cs-tl{top:6px;left:7px}.cs-tr{top:6px;right:7px}.cs-bl{bottom:6px;left:7px}.cs-br{bottom:6px;right:7px}
-
-  .title{
-    font-family:'Cinzel',serif;font-weight:900;text-align:center;line-height:1.05;letter-spacing:1px;
-    text-shadow:1.5px 1.5px 0 #1f120b;
-  }
-  .l1{font-size:clamp(1.2rem,4vw,1.95rem);display:block}
-  .l2{font-size:clamp(1rem,3.4vw,1.6rem);display:block;margin:2px 0}
-  .l3{font-size:clamp(1.3rem,4.3vw,2.1rem);display:block}
+  .title{font-family:'Cinzel',serif;font-weight:900;text-align:center;line-height:1.05;letter-spacing:1px;text-shadow:1.5px 1.5px 0 #1f120b}
+  .l1{font-size:clamp(1.2rem,4vw,1.95rem);display:block}.l2{font-size:clamp(1rem,3.4vw,1.6rem);display:block;margin:2px 0}.l3{font-size:clamp(1.3rem,4.3vw,2.1rem);display:block}
   .g{color:#f5c84c}.r{color:#d94b3b}.t{color:#66a897}.c{color:#faebbf}.o{color:#e88c38}
-
-  .cover-center{
-    display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;
-  }
-  .globe{
-    width:clamp(42px,10.5vw,56px);height:clamp(42px,10.5vw,56px);border-radius:50%;
-    background:radial-gradient(#fdf5d7,#d9c184);border:2px solid #f2c95c;
-    display:flex;align-items:center;justify-content:center;
-    box-shadow:0 0 14px rgba(242,201,92,.25);
-  }
-  .snitch-divider{
-    display:flex;align-items:center;justify-content:center;gap:6px;width:82%;opacity:.92;
-  }
-  .snitch-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(242,201,92,.75),transparent)}
-  .snitch-svg{width:38px;height:14px;flex-shrink:0}
-
-  /* Outside Cover Note in Quotation Marks */
-  .cover-note{
-    font-family:'Indie Flower',cursive;font-style:italic;
-    font-size:clamp(.82rem,2.6vw,1.04rem);color:#fae5a2;
-    text-align:center;line-height:1.25;padding:0 6px;
-    text-shadow:1px 1px 2px rgba(15,8,2,.85);
-    letter-spacing:.3px;
-  }
-
+  .cover-center{display:flex;flex-direction:column;align-items:center;gap:9px;width:100%}
+  .globe{width:clamp(42px,10.5vw,56px);height:clamp(42px,10.5vw,56px);border-radius:50%;background:radial-gradient(#fdf5d7,#d9c184);border:2px solid #f2c95c;display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px rgba(242,201,92,.3)}
+  .snitch-divider{display:flex;align-items:center;justify-content:center;gap:6px;width:82%;opacity:.95}
+  .snitch-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(242,201,92,.78),transparent)}
+  .snitch-svg{width:40px;height:15px;flex-shrink:0}
+  .cover-note{font-family:'Indie Flower',cursive;font-style:italic;font-size:clamp(.82rem,2.5vw,1.02rem);color:#fae5a2;text-align:center;line-height:1.25;padding:0 4px;text-shadow:1px 1px 2px rgba(15,8,2,.85);letter-spacing:.25px}
   .hint{font-family:'Special Elite',monospace;font-size:clamp(.6rem,2.1vw,.72rem);color:#f7e2a4;letter-spacing:1px;text-transform:uppercase;opacity:.9}
-
-  /* Back Cover Wax Seal & Sign-Off */
-  .back-cover-inner{
-    width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:14px;padding:24px;text-align:center;color:#f7e2a4;
-  }
+  .back-cover-inner{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#f7e2a4}
   .back-quote{font-family:'Indie Flower',cursive;font-size:1.5rem;line-height:1.35}
-  .wax-seal{
-    width:46px;height:46px;border-radius:50%;
-    background:radial-gradient(circle at 35% 30%,#c93a2b 0%,#8c1e14 68%,#59110a 100%);
-    border:2px solid rgba(242,201,92,.65);
-    box-shadow:0 4px 10px rgba(0,0,0,.55), inset 0 1px 4px rgba(255,210,160,.3);
-    display:flex;align-items:center;justify-content:center;color:#f7d56b;font-size:1.15rem;
-  }
-  .mischief{
-    font-family:'Cinzel',serif;font-size:.66rem;letter-spacing:2.4px;
-    color:rgba(242,201,92,.85);text-transform:uppercase;
-  }
+  .wax-seal{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c93a2b 0%,#8c1e14 68%,#59110a 100%);border:2px solid rgba(242,201,92,.65);box-shadow:0 4px 10px rgba(0,0,0,.55),inset 0 1px 4px rgba(255,210,160,.3);display:flex;align-items:center;justify-content:center;color:#f7d56b;font-size:1.15rem}
+  .mischief{font-family:'Cinzel',serif;font-size:.66rem;letter-spacing:2.4px;color:rgba(242,201,92,.85);text-transform:uppercase}
 
-  /* Inner Sun-Kissed Vintage Yellow Parchment Pages */
-  .my-page{
-    background:
-      radial-gradient(rgba(176,132,42,.16) 1px,transparent 1px),
-      linear-gradient(135deg,#fdf4d4 0%,#f6e4a8 58%,#eed58d 100%);
-    background-size:14px 14px,100% 100%;
-    border:1px solid #d4b468;
-    overflow:hidden;
-  }
-  .page-inner{
-    width:100%;height:100%;padding:10px 12px 8px;display:flex;flex-direction:column;
-  }
-
-  .hdr{
-    display:flex;justify-content:space-between;align-items:center;gap:6px;
-    border-bottom:1.5px dashed #cfa853;padding-bottom:6px;margin-bottom:6px;flex-shrink:0;
-  }
-  .hdr h2{
-    font-family:'Indie Flower',cursive;font-size:clamp(1.02rem,3vw,1.3rem);color:#261a0e;
-    text-shadow:.35px 0 0 #261a0e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
+  /* Inner Parchment Pages */
+  .my-page{background:radial-gradient(rgba(176,132,42,.16) 1px,transparent 1px),linear-gradient(135deg,#fdf4d4 0%,#f6e4a8 58%,#eed58d 100%);background-size:14px 14px,100% 100%;border:1px solid #d4b468;overflow:hidden}
+  .page-inner{width:100%;height:100%;padding:10px 12px 8px;display:flex;flex-direction:column}
+  .hdr{display:flex;justify-content:space-between;align-items:center;gap:6px;border-bottom:1.5px dashed #cfa853;padding-bottom:6px;margin-bottom:6px;flex-shrink:0}
+  .hdr h2{font-family:'Indie Flower',cursive;font-size:clamp(1.02rem,3vw,1.3rem);color:#261a0e;text-shadow:.35px 0 0 #261a0e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pills{display:flex;gap:4px;flex-shrink:0;align-items:center}
-  .pill{
-    font-family:'Special Elite',monospace;background:rgba(184,136,36,.16);border:1px solid #c49c49;color:#2b1d12;
-    padding:4px 7px 3px;border-radius:4px;font-size:clamp(.58rem,2vw,.66rem);cursor:pointer;
-  }
+  .pill{font-family:'Special Elite',monospace;background:rgba(184,136,36,.16);border:1px solid #c49c49;color:#2b1d12;padding:4px 7px 3px;border-radius:4px;font-size:clamp(.58rem,2vw,.66rem);cursor:pointer}
   .pill.active{background:#b83227;color:#fff;border-color:#b83227}
   .pill-nav{background:#472d19;color:#fdf0c4;border-color:#472d19}
   .pill-add{background:#c99227;color:#fffdf5;border-color:#a67418}
 
-  /* Subtle Corner Delete Button on Cards */
-  .card-del-btn{
-    position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;
-    background:rgba(184,50,39,.9);color:#fff;border:1.5px solid #fffdf7;
-    font-family:'Special Elite',monospace;font-size:.78rem;line-height:1;
-    display:flex;align-items:center;justify-content:center;cursor:pointer;
-    opacity:0;transition:opacity .2s ease, transform .2s ease, background .2s ease;
-    z-index:20;box-shadow:0 2px 5px rgba(0,0,0,.35);
-  }
+  .card-del-btn{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(184,50,39,.9);color:#fff;border:1.5px solid #fffdf7;font-family:'Special Elite',monospace;font-size:.78rem;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .2s ease,transform .2s ease,background .2s ease;z-index:20;box-shadow:0 2px 5px rgba(0,0,0,.35)}
   .card-del-btn:hover{background:#8a1d14;transform:scale(1.12)}
-  .instax:hover .card-del-btn,
-  .slot:hover .card-del-btn{opacity:1}
-  @media (hover: none){
-    .card-del-btn{opacity:.82}
-  }
+  .instax:hover .card-del-btn,.slot:hover .card-del-btn{opacity:1}
+  @media (hover: none){.card-del-btn{opacity:.82}}
 
-  /* Instax Thumbnail Grid (Table of Contents: 4 per Page) */
-  .grid{
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
-    gap:10px;flex:1;min-height:0;min-width:0;padding:4px 2px 8px;overflow:visible;
-  }
-  .instax{
-    background:linear-gradient(180deg,#fffef9 0%,#fcf6e3 100%);
-    padding:6px 6px 8px;border-radius:3px;box-shadow:0 3px 8px rgba(72,48,14,.22);
-    border:1px solid #e6cf8f;cursor:pointer;text-align:center;position:relative;z-index:1;
-    display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;
-    transition:transform .24s cubic-bezier(.22,1,.36,1), box-shadow .24s ease, border-color .24s ease;
-  }
-  .instax:nth-child(odd){transform:rotate(-1.1deg)}
-  .instax:nth-child(even){transform:rotate(1.1deg)}
-  @media (hover: hover){
-    .instax:nth-child(odd):hover{
-      transform:scale(1.05) rotate(2deg) translateY(-2px);
-      box-shadow:0 10px 20px rgba(64,42,10,.34);border-color:#dfb03b;z-index:15;
-    }
-    .instax:nth-child(even):hover{
-      transform:scale(1.05) rotate(-2deg) translateY(-2px);
-      box-shadow:0 10px 20px rgba(64,42,10,.34);border-color:#dfb03b;z-index:15;
-    }
-  }
-
-  /* Slideshow Thumbnail Wrapper */
-  .instax-thumb-wrap{
-    position:relative;flex:1;min-height:0;width:100%;overflow:hidden;
-    background:#efe2be;border:1px solid rgba(72,48,14,.14);border-radius:1px;
-  }
-  .instax-thumb-wrap img{
-    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
-    opacity:0;transition:opacity 2s ease-in-out;
-  }
+  /* Grids & Instax Cards */
+  .grid,.photo-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;flex:1;min-height:0;min-width:0;padding:4px 2px 8px;overflow:visible}
+  .instax{background:linear-gradient(180deg,#fffef9 0%,#fcf6e3 100%);padding:6px 6px 8px;border-radius:3px;box-shadow:0 3px 8px rgba(72,48,14,.22);border:1px solid #e6cf8f;cursor:pointer;text-align:center;position:relative;z-index:1;display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s ease,border-color .24s ease}
+  .instax:nth-child(odd){transform:rotate(-1.1deg)}.instax:nth-child(even){transform:rotate(1.1deg)}
+  @media (hover: hover){.instax:nth-child(odd):hover{transform:scale(1.05) rotate(2deg) translateY(-2px);box-shadow:0 10px 20px rgba(64,42,10,.34);border-color:#dfb03b;z-index:15}.instax:nth-child(even):hover{transform:scale(1.05) rotate(-2deg) translateY(-2px);box-shadow:0 10px 20px rgba(64,42,10,.34);border-color:#dfb03b;z-index:15}}
+  .instax-thumb-wrap{position:relative;flex:1;min-height:0;width:100%;overflow:hidden;background:#efe2be;border:1px solid rgba(72,48,14,.14);border-radius:1px}
+  .instax-thumb-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity 2s ease-in-out}
   .instax-thumb-wrap img.active{opacity:1;z-index:1}
-
-  /* Subtle IG-style Photo Count Pill on Event Cover */
-  .count-pill{
-    position:absolute;bottom:5px;right:5px;z-index:5;
-    background:rgba(31,20,10,.72);color:#fdf0c4;
-    font-family:'Special Elite',monospace;font-size:.56rem;letter-spacing:.3px;
-    padding:2px 6px 1px;border-radius:10px;border:1px solid rgba(242,201,92,.45);
-    pointer-events:none;
-  }
-
-  .instax-main{
-    font-family:'Indie Flower',cursive;font-size:clamp(.82rem,2.6vw,1rem);color:#1f160c;
-    text-shadow:.3px 0 0 #1f160c;margin-top:5px;line-height:1.08;flex-shrink:0;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
+  .count-pill{position:absolute;bottom:5px;right:5px;z-index:5;background:rgba(31,20,10,.72);color:#fdf0c4;font-family:'Special Elite',monospace;font-size:.56rem;letter-spacing:.3px;padding:2px 6px 1px;border-radius:10px;border:1px solid rgba(242,201,92,.45);pointer-events:none}
+  .instax-main{font-family:'Indie Flower',cursive;font-size:clamp(.82rem,2.6vw,1rem);color:#1f160c;text-shadow:.3px 0 0 #1f160c;margin-top:5px;line-height:1.08;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .instax-sub{font-family:'Special Elite',monospace;font-size:clamp(.54rem,1.8vw,.64rem);color:#664e2b;margin-top:2px;flex-shrink:0}
 
-  /* 4 Instax Photos/Videos per Page */
-  .photo-stack{
-    flex:1;min-height:0;min-width:0;display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
-    gap:10px;padding:4px 2px 8px;
-  }
-  .slot{
-    background:linear-gradient(180deg,#fffef9 0%,#fcf6e4 100%);
-    padding:6px 6px 0 6px;
-    box-shadow:0 3px 8px rgba(64,42,12,.22);
-    border:1px solid #e6d298;border-radius:3px;
-    display:flex;flex-direction:column;
-    height:100%;min-height:0;min-width:0;cursor:zoom-in;text-align:center;position:relative;
-    transition:transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s ease, border-color .2s ease;
-  }
-  .slot:nth-child(odd){transform:rotate(-.6deg)}
-  .slot:nth-child(even){transform:rotate(.6deg)}
-  @media (hover: hover){
-    .slot:hover{
-      transform:scale(1.04) rotate(0deg);
-      box-shadow:0 8px 18px rgba(64,42,12,.32);border-color:#dfb03b;z-index:8;
-    }
-  }
-  .slot-img-wrap{
-    position:relative;flex:1;min-height:0;width:100%;overflow:hidden;background:#efe2be;
-    border:1px solid rgba(72,48,14,.16);border-radius:1px;
-  }
+  .slot{background:linear-gradient(180deg,#fffef9 0%,#fcf6e4 100%);padding:6px 6px 0 6px;box-shadow:0 3px 8px rgba(64,42,12,.22);border:1px solid #e6d298;border-radius:3px;display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;cursor:zoom-in;text-align:center;position:relative;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,border-color .2s ease}
+  .slot:nth-child(odd){transform:rotate(-.6deg)}.slot:nth-child(even){transform:rotate(.6deg)}
+  @media (hover: hover){.slot:hover{transform:scale(1.04) rotate(0deg);box-shadow:0 8px 18px rgba(64,42,12,.32);border-color:#dfb03b;z-index:8}}
+  .slot-img-wrap{position:relative;flex:1;min-height:0;width:100%;overflow:hidden;background:#efe2be;border:1px solid rgba(72,48,14,.16);border-radius:1px}
   .slot-img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
-
-  /* Favorited Heart Badge on Instax Photo */
-  .slot-heart-badge{
-    position:absolute;bottom:5px;right:5px;z-index:6;
-    width:20px;height:20px;border-radius:50%;
-    background:rgba(255,253,245,.9);color:#d93829;
-    display:none;align-items:center;justify-content:center;
-    font-size:.72rem;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none;
-  }
+  .slot-heart-badge{position:absolute;bottom:5px;right:5px;z-index:6;width:20px;height:20px;border-radius:50%;background:rgba(255,253,245,.9);color:#d93829;display:none;align-items:center;justify-content:center;font-size:.72rem;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none}
   .slot-heart-badge.liked{display:flex}
-
-  /* Video Play Badge Overlay */
-  .play-badge{
-    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-    width:clamp(28px,6vw,42px);height:clamp(28px,6vw,42px);border-radius:50%;
-    background:rgba(38,24,12,.72);border:2px solid #fdf0c4;
-    display:flex;align-items:center;justify-content:center;
-    box-shadow:0 3px 10px rgba(0,0,0,.45);pointer-events:none;
-    transition:transform .2s ease, background .2s ease;
-  }
-  .play-badge::after{
-    content:'';display:block;margin-left:3px;
-    border-style:solid;border-width:7px 0 7px 12px;
-    border-color:transparent transparent transparent #fdf0c4;
-  }
+  .play-badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:clamp(28px,6vw,42px);height:clamp(28px,6vw,42px);border-radius:50%;background:rgba(38,24,12,.72);border:2px solid #fdf0c4;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.45);pointer-events:none;transition:transform .2s ease,background .2s ease}
+  .play-badge::after{content:'';display:block;margin-left:3px;border-style:solid;border-width:7px 0 7px 12px;border-color:transparent transparent transparent #fdf0c4}
   .slot:hover .play-badge{transform:translate(-50%,-50%) scale(1.12);background:rgba(184,50,39,.88)}
+  .instax-chin{height:clamp(20px,3vh,26px);flex-shrink:0;width:100%;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:0 4px}
+  .note{font-family:'Indie Flower',cursive;font-size:clamp(.72rem,2.1vw,.86rem);color:#1f160c;text-shadow:.2px 0 0 #1f160c;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
-  /* Classic Instax Bottom Chin */
-  .instax-chin{
-    height:clamp(20px,3vh,26px);flex-shrink:0;width:100%;min-width:0;overflow:hidden;
-    display:flex;align-items:center;justify-content:center;padding:0 4px;
-  }
-  .note{
-    font-family:'Indie Flower',cursive;font-size:clamp(.72rem,2.1vw,.86rem);color:#1f160c;
-    text-shadow:.2px 0 0 #1f160c;line-height:1.05;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
-  }
-
-  /* Dashed Square Border "Add Media" / "Add Event" Box */
-  .add-slot{
-    height:100%;min-height:0;min-width:0;border:2px dashed #c49a3c;border-radius:6px;
-    background:rgba(255,252,235,.55);display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:4px;cursor:pointer;
-    color:#593e18;transition:background .2s,border-color .2s,transform .2s;
-  }
+  .add-slot{height:100%;min-height:0;min-width:0;border:2px dashed #c49a3c;border-radius:6px;background:rgba(255,252,235,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:#593e18;transition:background .2s,border-color .2s,transform .2s}
   .add-slot:hover{background:rgba(255,252,235,.9);border-color:#9e731e;transform:scale(1.03)}
   .add-slot svg{width:clamp(24px,6vw,32px);height:clamp(24px,6vw,32px);stroke:#593e18;fill:none;stroke-width:1.8}
   .add-slot span{font-family:'Indie Flower',cursive;font-size:clamp(.84rem,2.6vw,1.02rem);text-shadow:.25px 0 0 #593e18}
 
-  /* End-of-Event Return to TOC Page */
-  .toc-return-box{
-    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    text-align:center;gap:10px;color:#1f160c;
-  }
+  .toc-return-box{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;color:#1f160c}
   .toc-return-box p{font-family:'Indie Flower',cursive;font-size:clamp(1.2rem,3.8vw,1.6rem);text-shadow:.35px 0 0 #1f160c}
-  .toc-btn{
-    font-family:'Special Elite',monospace;background:#472d19;color:#fdf0c4;border:1px solid #f2c95c;padding:8px 16px 6px;
-    border-radius:6px;font-size:.76rem;cursor:pointer;
-  }
-  .del-event-btn{
-    font-family:'Special Elite',monospace;background:transparent;color:#9e2a20;border:1px dashed #b83227;
-    padding:6px 12px 4px;border-radius:6px;font-size:.7rem;cursor:pointer;margin-top:6px;
-    transition:background .2s,color .2s;
-  }
+  .toc-btn{font-family:'Special Elite',monospace;background:#472d19;color:#fdf0c4;border:1px solid #f2c95c;padding:8px 16px 6px;border-radius:6px;font-size:.76rem;cursor:pointer}
+  .del-event-btn{font-family:'Special Elite',monospace;background:transparent;color:#9e2a20;border:1px dashed #b83227;padding:6px 12px 4px;border-radius:6px;font-size:.7rem;cursor:pointer;margin-top:6px;transition:background .2s,color .2s}
   .del-event-btn:hover{background:#b83227;color:#fff}
 
-  /* Footer with Dedicated Corner Page-Turn Buttons */
-  .ftr{
-    font-family:'Special Elite',monospace;margin-top:2px;padding-top:6px;border-top:1.5px dashed #cfa853;
-    display:flex;justify-content:space-between;align-items:center;gap:6px;
-    font-size:clamp(.55rem,1.9vw,.65rem);color:#664e2b;flex-shrink:0;
-  }
-  .corner-turn{
-    font-family:'Special Elite',monospace;background:rgba(71,45,25,.12);border:1px solid #cfa853;
-    color:#3b2613;padding:4px 9px 3px;border-radius:5px;font-size:clamp(.58rem,2vw,.66rem);
-    cursor:pointer;transition:background .15s ease, color .15s ease;
-  }
+  .ftr{font-family:'Special Elite',monospace;margin-top:2px;padding-top:6px;border-top:1.5px dashed #cfa853;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:clamp(.55rem,1.9vw,.65rem);color:#664e2b;flex-shrink:0}
+  .corner-turn{font-family:'Special Elite',monospace;background:rgba(71,45,25,.12);border:1px solid #cfa853;color:#3b2613;padding:4px 9px 3px;border-radius:5px;font-size:clamp(.58rem,2vw,.66rem);cursor:pointer;transition:background .15s ease,color .15s ease}
   .corner-turn:hover,.corner-turn:active{background:#472d19;color:#fdf0c4;border-color:#472d19}
 
-  /* Bottom Navigation Bar */
-  .bar{
-    margin-top:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;flex-shrink:0;
-    opacity:0;pointer-events:none;transition:opacity .25s ease;position:relative;z-index:2;
-  }
+  .bar{margin-top:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;flex-shrink:0;opacity:0;pointer-events:none;transition:opacity .25s ease;position:relative;z-index:2}
   .bar.show{opacity:1;pointer-events:auto}
-  .btn{
-    font-family:'Special Elite',monospace;background:rgba(253,240,196,.14);border:1px solid rgba(242,201,92,.75);color:#fdf0c4;
-    padding:8px 12px 6px;border-radius:6px;font-size:clamp(.68rem,2.4vw,.76rem);cursor:pointer;
-    transition:background .2s ease;
-  }
+  .btn{font-family:'Special Elite',monospace;background:rgba(253,240,196,.14);border:1px solid rgba(242,201,92,.75);color:#fdf0c4;padding:8px 12px 6px;border-radius:6px;font-size:clamp(.68rem,2.4vw,.76rem);cursor:pointer;transition:background .2s ease}
   .btn:hover{background:rgba(242,201,92,.26)}
 
-  /* Shared Translucent Overlay */
-  .overlay-modal{
-    position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
-    background:rgba(20, 13, 6, 0.84);padding:12px;
-  }
+  .overlay-modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(20,13,6,0.84);padding:12px}
   .overlay-modal.active{display:flex}
 
-  /* === INSTAGRAM-INSPIRED SCRAPBOOK POST VIEWER === */
-  .ig-card{
-    background:linear-gradient(180deg,#fffef9 0%,#fcf4dc 100%);
-    border-radius:10px;border:1.5px solid #e6cd8a;
-    box-shadow:0 24px 60px rgba(0,0,0,.85);
-    width:min(94vw, 540px);max-height:92dvh;
-    display:flex;flex-direction:column;overflow:hidden;
-  }
-  .ig-header{
-    display:flex;align-items:center;justify-content:space-between;gap:8px;
-    padding:10px 14px;border-bottom:1px dashed #dfbe72;flex-shrink:0;
-  }
+  /* Instagram-Inspired Viewer */
+  .ig-card{background:linear-gradient(180deg,#fffef9 0%,#fcf4dc 100%);border-radius:10px;border:1.5px solid #e6cd8a;box-shadow:0 24px 60px rgba(0,0,0,.85);width:min(94vw,540px);max-height:92dvh;display:flex;flex-direction:column;overflow:hidden}
+  .ig-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px dashed #dfbe72;flex-shrink:0}
   .ig-title-group{min-width:0}
-  .ig-event-name{
-    font-family:'Indie Flower',cursive;font-size:1.18rem;color:#1f160c;
-    text-shadow:.25px 0 0 #1f160c;line-height:1.1;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
+  .ig-event-name{font-family:'Indie Flower',cursive;font-size:1.18rem;color:#1f160c;text-shadow:.25px 0 0 #1f160c;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ig-event-date{font-family:'Special Elite',monospace;font-size:.62rem;color:#7a5f37;margin-top:2px}
   .ig-header-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
-  .ig-counter{
-    font-family:'Special Elite',monospace;font-size:.68rem;
-    background:#472d19;color:#fdf0c4;padding:3px 8px 2px;border-radius:12px;
-  }
-  .ig-close{
-    width:30px;height:30px;border-radius:50%;border:1px solid #cfa853;
-    background:rgba(184,136,36,.12);color:#2b1d12;font-size:1.15rem;line-height:1;
-    display:flex;align-items:center;justify-content:center;cursor:pointer;
-  }
+  .ig-counter{font-family:'Special Elite',monospace;font-size:.68rem;background:#472d19;color:#fdf0c4;padding:3px 8px 2px;border-radius:12px}
+  .ig-close{width:30px;height:30px;border-radius:50%;border:1px solid #cfa853;background:rgba(184,136,36,.12);color:#2b1d12;font-size:1.15rem;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
   .ig-close:hover{background:#b83227;color:#fff;border-color:#b83227}
-
-  /* Swipeable Media Stage (Mobile Touch + Desktop Mouse Drag) */
-  .ig-media-stage{
-    position:relative;width:100%;background:#181008;
-    display:flex;align-items:center;justify-content:center;
-    min-height:240px;max-height:58dvh;overflow:hidden;touch-action:pan-y;cursor:grab;
-  }
+  .ig-media-stage{position:relative;width:100%;background:#181008;display:flex;align-items:center;justify-content:center;min-height:240px;max-height:58dvh;overflow:hidden;touch-action:pan-y;cursor:grab}
   .ig-media-stage:active{cursor:grabbing}
-  .ig-media-inner{
-    width:100%;height:100%;display:flex;align-items:center;justify-content:center;
-    will-change:transform, opacity;
-  }
-  .ig-media-inner img,
-  .ig-media-inner video{
-    max-width:100%;max-height:58dvh;width:auto;height:auto;object-fit:contain;display:block;
-    pointer-events:auto;-webkit-user-drag:none;
-  }
-  .slide-from-right{animation:slideFromRight .24s cubic-bezier(.22,1,.36,1)}
-  .slide-from-left{animation:slideFromLeft .24s cubic-bezier(.22,1,.36,1)}
-  @keyframes slideFromRight{
-    from{transform:translateX(42px);opacity:.25}
-    to{transform:translateX(0);opacity:1}
-  }
-  @keyframes slideFromLeft{
-    from{transform:translateX(-42px);opacity:.25}
-    to{transform:translateX(0);opacity:1}
-  }
-
-  .ig-nav-btn{
-    position:absolute;top:50%;transform:translateY(-50%);z-index:10;
-    width:36px;height:36px;border-radius:50%;
-    background:rgba(255,252,240,.86);color:#2b1d12;border:1px solid #d4b468;
-    font-size:1rem;display:flex;align-items:center;justify-content:center;
-    cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4);
-    transition:transform .15s ease, background .15s ease;
-  }
+  .ig-media-inner{width:100%;height:100%;display:flex;align-items:center;justify-content:center;will-change:transform,opacity}
+  .ig-media-inner img,.ig-media-inner video{max-width:100%;max-height:58dvh;width:auto;height:auto;object-fit:contain;display:block;pointer-events:auto;-webkit-user-drag:none}
+  .slide-from-right{animation:slideFromRight .24s cubic-bezier(.22,1,.36,1)}.slide-from-left{animation:slideFromLeft .24s cubic-bezier(.22,1,.36,1)}
+  @keyframes slideFromRight{from{transform:translateX(42px);opacity:.25}to{transform:translateX(0);opacity:1}}
+  @keyframes slideFromLeft{from{transform:translateX(-42px);opacity:.25}to{transform:translateX(0);opacity:1}}
+  .ig-nav-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:10;width:36px;height:36px;border-radius:50%;background:rgba(255,252,240,.86);color:#2b1d12;border:1px solid #d4b468;font-size:1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4);transition:transform .15s ease,background .15s ease}
   .ig-nav-btn:hover{background:#fff;transform:translateY(-50%) scale(1.08)}
-  .ig-nav-prev{left:10px}
-  .ig-nav-next{right:10px}
-  .ig-nav-btn.hidden{display:none}
-
-  /* Double-Tap Pop Heart Animation */
-  .ig-heart-pop{
-    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);
-    font-size:5rem;color:#fff;text-shadow:0 4px 20px rgba(217,56,41,.85);
-    pointer-events:none;z-index:15;opacity:0;
-  }
+  .ig-nav-prev{left:10px}.ig-nav-next{right:10px}.ig-nav-btn.hidden{display:none}
+  .ig-heart-pop{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);font-size:5rem;color:#fff;text-shadow:0 4px 20px rgba(217,56,41,.85);pointer-events:none;z-index:15;opacity:0}
   .ig-heart-pop.animate{animation:heartBurst .75s cubic-bezier(.18,.89,.32,1.28) forwards}
-  @keyframes heartBurst{
-    0%{transform:translate(-50%,-50%) scale(0);opacity:0}
-    25%{transform:translate(-50%,-50%) scale(1.18);opacity:1}
-    55%{transform:translate(-50%,-50%) scale(.95);opacity:1}
-    100%{transform:translate(-50%,-50%) scale(1.25);opacity:0}
-  }
-
-  /* Carousel Dots */
-  .ig-dots{
-    display:flex;justify-content:center;align-items:center;gap:5px;
-    padding:8px 12px 2px;flex-shrink:0;
-  }
-  .ig-dot{
-    width:6px;height:6px;border-radius:50%;background:#d9c28b;transition:all .2s ease;
-  }
-  .ig-dot.active{width:8px;height:8px;background:#b83227}
-
-  /* Instagram-style Icon Action Bar */
-  .ig-actions{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:6px 14px 4px;flex-shrink:0;
-  }
+  @keyframes heartBurst{0%{transform:translate(-50%,-50%) scale(0);opacity:0}25%{transform:translate(-50%,-50%) scale(1.18);opacity:1}55%{transform:translate(-50%,-50%) scale(.95);opacity:1}100%{transform:translate(-50%,-50%) scale(1.25);opacity:0}}
+  .ig-dots{display:flex;justify-content:center;align-items:center;gap:5px;padding:8px 12px 2px;flex-shrink:0}
+  .ig-dot{width:6px;height:6px;border-radius:50%;background:#d9c28b;transition:all .2s ease}.ig-dot.active{width:8px;height:8px;background:#b83227}
+  .ig-actions{display:flex;align-items:center;justify-content:space-between;padding:6px 14px 4px;flex-shrink:0}
   .ig-actions-left{display:flex;align-items:center;gap:14px}
-  .ig-icon-btn{
-    background:none;border:none;cursor:pointer;padding:4px;
-    display:flex;align-items:center;gap:4px;color:#3d2814;
-    font-family:'Special Elite',monospace;font-size:.72rem;
-    transition:transform .15s ease, color .15s ease;
-  }
+  .ig-icon-btn{background:none;border:none;cursor:pointer;padding:4px;display:flex;align-items:center;gap:4px;color:#3d2814;font-family:'Special Elite',monospace;font-size:.72rem;transition:transform .15s ease,color .15s ease}
   .ig-icon-btn:active{transform:scale(.9)}
   .ig-icon-btn svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-  .ig-icon-btn.liked{color:#d93829}
-  .ig-icon-btn.liked svg{fill:#d93829;stroke:#d93829}
-  .ig-icon-btn.danger:hover{color:#b83227}
-
-  /* Caption & Inline Editor */
+  .ig-icon-btn.liked{color:#d93829}.ig-icon-btn.liked svg{fill:#d93829;stroke:#d93829}.ig-icon-btn.danger:hover{color:#b83227}
   .ig-caption-wrap{padding:4px 14px 14px;flex-shrink:0}
-  .modal-caption{
-    font-family:'Indie Flower',cursive;font-size:clamp(1.12rem,3.4vw,1.38rem);color:#1f160c;
-    text-shadow:.25px 0 0 #1f160c;line-height:1.25;min-height:16px;word-break:break-word;
-  }
-  .modal-caption.empty-hint{
-    font-family:'Special Elite',monospace;font-size:.66rem;color:#8c7148;text-shadow:none;
-  }
-  .caption-edit-row{
-    display:none;width:100%;margin-top:8px;gap:6px;align-items:center;
-  }
-  .caption-edit-row.active{display:flex}
-  .caption-edit-row input{
-    flex:1;min-width:0;font-family:'Indie Flower',cursive;font-size:1.1rem;
-    padding:6px 10px;border-radius:5px;border:1.5px solid #cfa853;background:#fff;color:#1f160c;outline:none;
-  }
+  .modal-caption{font-family:'Indie Flower',cursive;font-size:clamp(1.12rem,3.4vw,1.38rem);color:#1f160c;text-shadow:.25px 0 0 #1f160c;line-height:1.25;min-height:16px;word-break:break-word}
+  .modal-caption.empty-hint{font-family:'Special Elite',monospace;font-size:.66rem;color:#8c7148;text-shadow:none}
+  .caption-edit-row{display:none;width:100%;margin-top:8px;gap:6px;align-items:center}.caption-edit-row.active{display:flex}
+  .caption-edit-row input{flex:1;min-width:0;font-family:'Indie Flower',cursive;font-size:1.1rem;padding:6px 10px;border-radius:5px;border:1.5px solid #cfa853;background:#fff;color:#1f160c;outline:none}
   .caption-edit-row input:focus{border-color:#b83227}
 
-  /* Create New Event & Confirm Modal Form */
-  .event-form-card{
-    background:linear-gradient(135deg,#fdf5d6 0%,#f5e09b 100%);
-    padding:20px 22px;border-radius:8px;border:2px solid #cfa546;
-    box-shadow:0 20px 50px rgba(0,0,0,.75);width:min(92vw, 420px);
-    color:#2b1d12;display:flex;flex-direction:column;gap:12px;
-  }
-  .event-form-card h3{
-    font-family:'Indie Flower',cursive;font-size:1.6rem;text-align:center;
-    color:#1f160c;text-shadow:.35px 0 0 #1f160c;border-bottom:1.5px dashed #cfa853;padding-bottom:6px;
-  }
+  /* Forms & Loading */
+  .event-form-card{background:linear-gradient(135deg,#fdf5d6 0%,#f5e09b 100%);padding:20px 22px;border-radius:8px;border:2px solid #cfa546;box-shadow:0 20px 50px rgba(0,0,0,.75);width:min(92vw,420px);color:#2b1d12;display:flex;flex-direction:column;gap:12px}
+  .event-form-card h3{font-family:'Indie Flower',cursive;font-size:1.6rem;text-align:center;color:#1f160c;text-shadow:.35px 0 0 #1f160c;border-bottom:1.5px dashed #cfa853;padding-bottom:6px}
   .confirm-msg{font-size:.82rem;line-height:1.45;text-align:center;color:#3d2b18}
-  .field{display:flex;flex-direction:column;gap:4px}
-  .field label{font-size:.72rem;color:#593e18;letter-spacing:.5px}
-  .field input[type="text"],.field input[type="date"]{
-    font-family:'Special Elite',monospace;padding:8px 10px;border-radius:5px;
-    border:1.5px solid #cfa853;background:#fffef8;color:#1f160c;font-size:.85rem;outline:none;
-  }
+  .field{display:flex;flex-direction:column;gap:4px}.field label{font-size:.72rem;color:#593e18;letter-spacing:.5px}
+  .field input[type="text"],.field input[type="date"]{font-family:'Special Elite',monospace;padding:8px 10px;border-radius:5px;border:1.5px solid #cfa853;background:#fffef8;color:#1f160c;font-size:.85rem;outline:none}
   .field input:focus{border-color:#b83227}
-  .file-drop{
-    border:2px dashed #c49a3c;border-radius:6px;padding:12px;text-align:center;
-    background:rgba(255,253,242,.72);cursor:pointer;font-size:.75rem;color:#593e18;
-  }
+  .file-drop{border:2px dashed #c49a3c;border-radius:6px;padding:12px;text-align:center;background:rgba(255,253,242,.72);cursor:pointer;font-size:.75rem;color:#593e18}
   .file-drop:hover{background:#fffef8;border-color:#9e731e}
   .file-count{margin-top:4px;font-family:'Indie Flower',cursive;font-size:1rem;color:#b83227}
   .form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
-  .btn-cancel{
-    font-family:'Special Elite',monospace;background:transparent;border:1px solid #9e7a34;color:#4f3924;
-    padding:7px 12px 5px;border-radius:5px;font-size:.74rem;cursor:pointer;
-  }
-  .btn-save{
-    font-family:'Special Elite',monospace;background:#b83227;border:1px solid #8a2219;color:#fff;
-    padding:7px 14px 5px;border-radius:5px;font-size:.74rem;cursor:pointer;
-  }
-
-  /* Upload / Delete Progress Overlay */
-  .loading-box{
-    background:linear-gradient(135deg,#fdf5d6 0%,#f5e09b 100%);
-    padding:18px 26px;border-radius:8px;border:2px solid #cfa546;
-    box-shadow:0 16px 40px rgba(0,0,0,.7);text-align:center;color:#2b1d12;
-  }
+  .btn-cancel{font-family:'Special Elite',monospace;background:transparent;border:1px solid #9e7a34;color:#4f3924;padding:7px 12px 5px;border-radius:5px;font-size:.74rem;cursor:pointer}
+  .btn-save{font-family:'Special Elite',monospace;background:#b83227;border:1px solid #8a2219;color:#fff;padding:7px 14px 5px;border-radius:5px;font-size:.74rem;cursor:pointer}
+  .loading-box{background:linear-gradient(135deg,#fdf5d6 0%,#f5e09b 100%);padding:18px 26px;border-radius:8px;border:2px solid #cfa546;box-shadow:0 16px 40px rgba(0,0,0,.7);text-align:center;color:#2b1d12}
   .loading-box p{font-family:'Indie Flower',cursive;font-size:1.35rem;text-shadow:.3px 0 0 #1f160c}
   .loading-sub{font-size:.72rem;color:#664e2b;margin-top:4px}
 </style>
 </head>
 <body>
 
-<!-- Subtle Ambient Lumos Starlight -->
-<div class="magic-dust" aria-hidden="true">
-  <span class="mote" style="left:8%;top:18%;--dur:10s;--delay:0s">&#10022;</span>
-  <span class="mote" style="left:88%;top:14%;--dur:12s;--delay:2s">&#10023;</span>
-  <span class="mote" style="left:14%;top:76%;--dur:11s;--delay:4s">&#10023;</span>
-  <span class="mote" style="left:84%;top:78%;--dur:9.5s;--delay:1s">&#10022;</span>
-  <span class="mote" style="left:26%;top:10%;--dur:13s;--delay:3s">&#10022;</span>
-  <span class="mote" style="left:72%;top:88%;--dur:11.5s;--delay:5s">&#10022;</span>
-  <span class="mote" style="left:5%;top:48%;--dur:12.5s;--delay:2.5s">&#10023;</span>
-  <span class="mote" style="left:93%;top:46%;--dur:10.5s;--delay:3.8s">&#10022;</span>
+<svg style="display:none" aria-hidden="true"><defs><g id="shoePrint"><path d="M5,1 C8.5,1 10,4.5 9.5,9 C9,12 7.5,13.5 5.5,13.5 C3.5,13.5 2,11.5 2,8.5 C2,4.5 2.5,1 5,1 Z"/><ellipse cx="5.5" cy="18.2" rx="3" ry="3.2"/></g></defs></svg>
+
+<div class="magic-bg" aria-hidden="true">
+  <span class="mote" style="left:8%;top:16%;--dur:9.5s;--delay:0s">&#10022;</span>
+  <span class="mote" style="left:88%;top:14%;--dur:11.5s;--delay:2s">&#10023;</span>
+  <span class="mote" style="left:14%;top:78%;--dur:10.5s;--delay:3.5s">&#10023;</span>
+  <span class="mote" style="left:85%;top:80%;--dur:9s;--delay:1s">&#10022;</span>
+  <span class="mote" style="left:24%;top:10%;--dur:12.5s;--delay:2.8s">&#10022;</span>
+  <span class="mote" style="left:74%;top:88%;--dur:11s;--delay:4.5s">&#10022;</span>
+  <span class="mote" style="left:5%;top:48%;--dur:12s;--delay:2.2s">&#10023;</span>
+  <span class="mote" style="left:93%;top:46%;--dur:10s;--delay:3.8s">&#10022;</span>
+  <span class="mote" style="left:32%;top:86%;--dur:11.2s;--delay:1.5s">&#10023;</span>
+  <span class="mote" style="left:66%;top:12%;--dur:10.2s;--delay:5s">&#10022;</span>
+  <div class="marauder-trail trail-left">
+    <svg class="footprint" viewBox="0 0 12 22" style="left:0px;top:0px;--d:0s;--r:180deg"><use href="#shoePrint"/></svg>
+    <svg class="footprint" viewBox="0 0 12 22" style="left:20px;top:30px;--d:.55s;--r:174deg"><use href="#shoePrint"/></svg>
+    <svg class="footprint" viewBox="0 0 12 22" style="left:4px;top:64px;--d:1.1s;--r:172deg"><use href="#shoePrint"/></svg>
+    <svg class="footprint" viewBox="0 0 12 22" style="left:28px;top:96px;--d:1.65s;--r:165deg"><use href="#shoePrint"/></svg>
+    <svg class="footprint" viewBox="0 0 12 22" style="left:16px;top:132px;--d:2.2s;--r:160deg"><use href="#shoePrint"/></svg>
+    <svg class="footprint" viewBox="0 0 12 22" style="left:44px;top:164px;--d:2.75s;--r:152deg"><use href="#shoePrint"/></svg>
+    <svg class="footprint" viewBox="0 0 12 22" style="left:36px;top:200px;--d:3.3s;--r:148deg"><use href="#shoePrint"/></svg>
+    <svg class="footprint" viewBox="0 0 12 22" style="left:68px;top:230px;--d:3.85s;--r:142deg"><use href="#shoePrint"/></svg>
+  </div>
+  <div class="marauder-trail trail-right">
+    <svg class="footprint" viewBox="0 0 12 22" style="left:0px;top:0px;--d:4.4s;--r:180deg"><use href="#shoePrint"/></svg>
+    <svg class="footprint" viewBox="0 0 12 22" style="left:20px;top:32px;--d:4.95s;--r:174deg"><use href="#shoePrint"/></svg>
+    <svg class="footprint" viewBox="0 0 12 22" style="left:6px;top:66px;--d:5.5s;--r:170deg"><use href="#shoePrint"/></svg>
+    <svg class="footprint" viewBox="0 0 12 22" style="left:30px;top:98px;--d:6.05s;--r:162deg"><use href="#shoePrint"/></svg>
+    <svg class="footprint" viewBox="0 0 12 22" style="left:18px;top:134px;--d:6.6s;--r:156deg"><use href="#shoePrint"/></svg>
+    <svg class="footprint" viewBox="0 0 12 22" style="left:46px;top:166px;--d:7.15s;--r:150deg"><use href="#shoePrint"/></svg>
+  </div>
 </div>
 
+<div class="snitch-flyer" aria-hidden="true">
+  <svg viewBox="0 0 54 26" width="54" height="26">
+    <path class="wing-l" d="M23,14 C16,5 7,4 1,8 C6,11 12,13 19,14 C12,16 7,18 3,21 C11,20 18,18 23,15 Z" fill="#fdf2c4" opacity=".92"/>
+    <path class="wing-r" d="M31,14 C38,5 47,4 53,8 C48,11 42,13 35,14 C42,16 47,18 51,21 C43,20 36,18 31,15 Z" fill="#fdf2c4" opacity=".92"/>
+    <circle cx="27" cy="14" r="5" fill="#f5c84c" stroke="#8a5e14" stroke-width="1"/>
+    <path d="M24,12.5 Q27,10.5 30,12.5" fill="none" stroke="#fff8d6" stroke-width="1"/>
+  </svg>
+</div>
+
+<div class="sparkle-layer" id="sparkleLayer" aria-hidden="true"></div>
 <div class="book-container" id="bookContainer"></div>
 
 <div class="bar" id="bar">
@@ -549,112 +243,63 @@
 
 <input type="file" id="addPhotoInput" accept="image/*,video/*" multiple hidden>
 
-<!-- Instagram-Inspired Fullscreen Photo / Video Post Viewer -->
 <div class="overlay-modal" id="photoModal" onclick="minimizePhoto()">
   <div class="ig-card" onclick="event.stopPropagation()">
     <div class="ig-header">
-      <div class="ig-title-group">
-        <div class="ig-event-name" id="igEventName"></div>
-        <div class="ig-event-date" id="igEventDate"></div>
-      </div>
-      <div class="ig-header-right">
-        <span class="ig-counter" id="igCounter">1 / 1</span>
-        <button class="ig-close" onclick="minimizePhoto()" title="Close">&times;</button>
-      </div>
+      <div class="ig-title-group"><div class="ig-event-name" id="igEventName"></div><div class="ig-event-date" id="igEventDate"></div></div>
+      <div class="ig-header-right"><span class="ig-counter" id="igCounter">1 / 1</span><button class="ig-close" onclick="minimizePhoto()" title="Close">&times;</button></div>
     </div>
-
     <div class="ig-media-stage" id="igMediaStage">
       <button class="ig-nav-btn ig-nav-prev" id="igPrevBtn" onclick="navigateModalPhoto(-1)" title="Previous">&#10094;</button>
-      <div class="ig-media-inner" id="igMediaInner">
-        <img id="modalImg" src="" alt="" style="display:none">
-        <video id="modalVideo" controls playsinline style="display:none"></video>
-      </div>
+      <div class="ig-media-inner" id="igMediaInner"><img id="modalImg" src="" alt="" style="display:none"><video id="modalVideo" controls playsinline style="display:none"></video></div>
       <div class="ig-heart-pop" id="igHeartPop">&#10084;</div>
       <button class="ig-nav-btn ig-nav-next" id="igNextBtn" onclick="navigateModalPhoto(1)" title="Next">&#10095;</button>
     </div>
-
     <div class="ig-dots" id="igDots"></div>
-
     <div class="ig-actions">
       <div class="ig-actions-left">
-        <button class="ig-icon-btn" id="igLikeBtn" onclick="toggleLikeCurrentPhoto()" title="Favorite">
-          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        </button>
-        <button class="ig-icon-btn" onclick="startEditCaption()" title="Edit Caption">
-          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        </button>
-        <button class="ig-icon-btn" onclick="downloadCurrentModalPhoto()" title="Download Original">
-          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        </button>
+        <button class="ig-icon-btn" id="igLikeBtn" onclick="toggleLikeCurrentPhoto()" title="Favorite"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+        <button class="ig-icon-btn" onclick="startEditCaption()" title="Edit Caption"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+        <button class="ig-icon-btn" onclick="downloadCurrentModalPhoto()" title="Download Original"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
       </div>
-      <button class="ig-icon-btn danger" onclick="deleteCurrentModalPhoto()" title="Delete">
-        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-      </button>
+      <button class="ig-icon-btn danger" onclick="deleteCurrentModalPhoto()" title="Delete"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
     </div>
-
     <div class="ig-caption-wrap">
       <div class="modal-caption" id="modalCap"></div>
-      <form class="caption-edit-row" id="captionEditForm">
-        <input type="text" id="captionInput" placeholder="Write a memory note...">
-        <button type="submit" class="btn-save">Save</button>
-        <button type="button" class="btn-cancel" onclick="cancelEditCaption()">Cancel</button>
-      </form>
+      <form class="caption-edit-row" id="captionEditForm"><input type="text" id="captionInput" placeholder="Write a memory note..."><button type="submit" class="btn-save">Save</button><button type="button" class="btn-cancel" onclick="cancelEditCaption()">Cancel</button></form>
     </div>
   </div>
 </div>
 
-<!-- Create New Event Modal -->
 <div class="overlay-modal" id="newEventModal" onclick="closeNewEventModal()">
   <form class="event-form-card" id="newEventForm" onclick="event.stopPropagation()">
     <h3>New Adventure &#10022;</h3>
-    <div class="field">
-      <label for="evNameInput">EVENT NAME</label>
-      <input type="text" id="evNameInput" placeholder="e.g., Tagaytay Roadtrip" required>
-    </div>
-    <div class="field">
-      <label for="evDateInput">EVENT DATE</label>
-      <input type="date" id="evDateInput" required>
-    </div>
+    <div class="field"><label for="evNameInput">EVENT NAME</label><input type="text" id="evNameInput" placeholder="e.g., Tagaytay Roadtrip" required></div>
+    <div class="field"><label for="evDateInput">EVENT DATE</label><input type="date" id="evDateInput" required></div>
     <div class="field">
       <label>PHOTOS &amp; VIDEOS (CYCLES AS EVENT THUMBNAIL)</label>
-      <div class="file-drop" onclick="document.getElementById('evPhotosInput').click()">
-        Click to select photos or videos from your device
-        <div class="file-count" id="evFileCount">No files selected yet</div>
-      </div>
+      <div class="file-drop" onclick="document.getElementById('evPhotosInput').click()">Click to select photos or videos from your device<div class="file-count" id="evFileCount">No files selected yet</div></div>
       <input type="file" id="evPhotosInput" accept="image/*,video/*" multiple hidden>
     </div>
-    <div class="form-actions">
-      <button type="button" class="btn-cancel" onclick="closeNewEventModal()">Cancel</button>
-      <button type="submit" class="btn-save">Create Event &#8594;</button>
-    </div>
+    <div class="form-actions"><button type="button" class="btn-cancel" onclick="closeNewEventModal()">Cancel</button><button type="submit" class="btn-save">Create Event &#8594;</button></div>
   </form>
 </div>
 
-<!-- Confirm Delete Modal -->
 <div class="overlay-modal" id="confirmModal" onclick="closeConfirmModal()">
   <div class="event-form-card" onclick="event.stopPropagation()">
     <h3 id="confirmTitle">Delete Memory?</h3>
     <p class="confirm-msg" id="confirmMsg"></p>
-    <div class="form-actions">
-      <button type="button" class="btn-cancel" onclick="closeConfirmModal()">Cancel</button>
-      <button type="button" class="btn-save" id="confirmOkBtn">Delete</button>
-    </div>
+    <div class="form-actions"><button type="button" class="btn-cancel" onclick="closeConfirmModal()">Cancel</button><button type="button" class="btn-save" id="confirmOkBtn">Delete</button></div>
   </div>
 </div>
 
-<!-- Uploading / Loading Overlay -->
 <div class="overlay-modal" id="loadingModal">
-  <div class="loading-box">
-    <p id="loadingTitle">Lumos... Opening Our Adventure Book</p>
-    <div class="loading-sub" id="loadingSub">Please wait</div>
-  </div>
+  <div class="loading-box"><p id="loadingTitle">Lumos... Opening Our Adventure Book</p><div class="loading-sub" id="loadingSub">Please wait</div></div>
 </div>
 
 <script>
-// === CLOUDINARY & FIREBASE CONFIGURATION ===
 const CLOUDINARY_CLOUD_NAME = "ginppjl1";
 const CLOUDINARY_PRESET = "adventure_book";
-
 const firebaseConfig = {
   apiKey: "AIzaSyCQwGE4zZZW0JbuW8GdwBDRV8MeGMdleXA",
   authDomain: "our-adventure-book-487b5.firebaseapp.com",
@@ -668,43 +313,54 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const eventsCol = db.collection("events");
 
-const TOC_PER_PAGE = 4;
-const MAX_SLIDESHOW_PHOTOS = 4;
+const TOC_PER_PAGE = 4, MAX_SLIDESHOW_PHOTOS = 4;
 const FALLBACK_COVER = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600";
 
-let data = [];
-let sort = 'date';
-let activeEventId = null;
-let pageFlip = null;
-let currentModalPhoto = null;
-let pendingConfirmFn = null;
-let slideshowTimer = null;
-let isFlipping = false;
-let lastIsPortrait = true;
+let data = [], sort = 'date', activeEventId = null, pageFlip = null;
+let currentModalPhoto = null, pendingConfirmFn = null, slideshowTimer = null;
+let isFlipping = false, lastSparkleAt = 0;
 
 const bookContainer = document.getElementById('bookContainer');
 const bar = document.getElementById('bar');
 const addPhotoInput = document.getElementById('addPhotoInput');
 const evPhotosInput = document.getElementById('evPhotosInput');
+const sparkleLayer = document.getElementById('sparkleLayer');
 
-function isMobilePortrait() {
-  return window.innerWidth <= 820 || (window.innerHeight > window.innerWidth && window.innerWidth <= 1100);
+function spawnFlipSparkles() {
+  const now = Date.now();
+  if (now - lastSparkleAt < 280) return;
+  lastSparkleAt = now;
+  const rect = bookContainer.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+  const symbols = ['✦', '✧', '•', '✦'];
+  for (let i = 0; i < 10; i++) {
+    const sp = document.createElement('span');
+    sp.className = 'flip-sparkle';
+    sp.textContent = symbols[i % symbols.length];
+    const startX = cx + (Math.random() - 0.5) * Math.min(90, rect.width * 0.25);
+    const startY = cy + (Math.random() - 0.5) * (rect.height * 0.65);
+    const angle = Math.random() * Math.PI * 2, dist = 36 + Math.random() * 68;
+    sp.style.left = startX + 'px'; sp.style.top = startY + 'px';
+    sp.style.fontSize = (9 + Math.random() * 8) + 'px';
+    sp.style.setProperty('--tx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+    sp.style.setProperty('--ty', (Math.sin(angle) * dist - 16).toFixed(1) + 'px');
+    sp.style.setProperty('--rot', ((Math.random() - 0.5) * 140).toFixed(0) + 'deg');
+    sp.style.setProperty('--sdur', (680 + Math.random() * 320).toFixed(0) + 'ms');
+    sparkleLayer.appendChild(sp);
+    setTimeout(() => sp.remove(), 1050);
+  }
 }
 
+function isMobilePortrait() { return window.innerWidth <= 820 || (window.innerHeight > window.innerWidth && window.innerWidth <= 1100); }
 function computeBookDims(portrait) {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = window.innerWidth, vh = window.innerHeight;
   if (portrait) {
-    const availW = Math.min(480, Math.floor(vw * 0.94));
-    const availH = Math.max(380, Math.floor(vh - 82));
-    const pageH = Math.min(availH, Math.floor(availW * 1.42));
-    const pageW = Math.min(availW, Math.floor(pageH / 1.25));
+    const availW = Math.min(480, Math.floor(vw * 0.94)), availH = Math.max(380, Math.floor(vh - 82));
+    const pageH = Math.min(availH, Math.floor(availW * 1.42)), pageW = Math.min(availW, Math.floor(pageH / 1.25));
     return { pageW, pageH, boxW: pageW, boxH: pageH };
   }
-  const availW = Math.min(940, Math.floor(vw * 0.94));
-  const availH = Math.max(360, Math.floor(vh - 90));
-  const pageH = Math.min(580, availH, Math.floor((availW / 2) / 0.8));
-  const pageW = Math.floor(pageH * 0.8);
+  const availW = Math.min(940, Math.floor(vw * 0.94)), availH = Math.max(360, Math.floor(vh - 90));
+  const pageH = Math.min(580, availH, Math.floor((availW / 2) / 0.8)), pageW = Math.floor(pageH * 0.8);
   return { pageW, pageH, boxW: pageW * 2, boxH: pageH };
 }
 
@@ -713,151 +369,70 @@ function showLoading(title, sub = "Please wait") {
   document.getElementById('loadingSub').textContent = sub;
   document.getElementById('loadingModal').classList.add('active');
 }
-
-function hideLoading() {
-  document.getElementById('loadingModal').classList.remove('active');
-}
-
+function hideLoading() { document.getElementById('loadingModal').classList.remove('active'); }
 function openConfirmModal(title, message, onConfirm) {
   document.getElementById('confirmTitle').textContent = title;
   document.getElementById('confirmMsg').textContent = message;
   pendingConfirmFn = onConfirm;
   document.getElementById('confirmModal').classList.add('active');
 }
+function closeConfirmModal() { pendingConfirmFn = null; document.getElementById('confirmModal').classList.remove('active'); }
+document.getElementById('confirmOkBtn').addEventListener('click', () => { const fn = pendingConfirmFn; closeConfirmModal(); if (fn) fn(); });
 
-function closeConfirmModal() {
-  pendingConfirmFn = null;
-  document.getElementById('confirmModal').classList.remove('active');
-}
-
-document.getElementById('confirmOkBtn').addEventListener('click', () => {
-  const fn = pendingConfirmFn;
-  closeConfirmModal();
-  if (fn) fn();
-});
-
-function isVideoItem(item) {
-  if (!item) return false;
-  return item.type === 'video' || /\/video\/upload\//i.test(item.url || '') || /\.(mp4|mov|webm|m4v)(\?|$)/i.test(item.url || '');
-}
-
+function isVideoItem(item) { return Boolean(item && (item.type === 'video' || /\/video\/upload\//i.test(item.url || '') || /\.(mp4|mov|webm|m4v)(\?|$)/i.test(item.url || ''))); }
 function getVideoThumbUrl(url, width = 450) {
   if (!url) return FALLBACK_COVER;
-  return url
-    .replace(/\/upload\/(?:[^/]+\/)?(?=v\d+\/)/, `/upload/so_auto,w_${width},c_limit,f_jpg,q_auto/`)
-    .replace(/\/upload\/(?:f_auto,q_auto\/)?(?!so_auto)/, `/upload/so_auto,w_${width},c_limit,f_jpg,q_auto/`)
-    .replace(/\.[a-z0-9]+(?=\?|$)/i, '.jpg');
+  return url.replace(/\/upload\/(?:[^/]+\/)?(?=v\d+\/)/, `/upload/so_auto,w_${width},c_limit,f_jpg,q_auto/`).replace(/\/upload\/(?:f_auto,q_auto\/)?(?!so_auto)/, `/upload/so_auto,w_${width},c_limit,f_jpg,q_auto/`).replace(/\.[a-z0-9]+(?=\?|$)/i, '.jpg');
 }
-
 function toResizedImageUrl(url, width = 450) {
   if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url || FALLBACK_COVER;
   return url.replace(/\/upload\/(?:f_auto,q_auto\/)?/, `/upload/w_${width},c_limit,f_auto,q_auto/`);
 }
-
-function getItemThumbUrl(item, width = 450) {
-  if (!item) return FALLBACK_COVER;
-  if (isVideoItem(item)) return getVideoThumbUrl(item.url, width);
-  return toResizedImageUrl(item.url, width);
-}
-
-function getOriginalDownloadUrl(url) {
-  if (!url) return '';
-  if (url.includes('res.cloudinary.com') && url.includes('/upload/')) {
-    return url.replace(/\/upload\/(?:f_auto,q_auto\/)?/, '/upload/fl_attachment/');
-  }
-  return url;
-}
+function getItemThumbUrl(item, width = 450) { return !item ? FALLBACK_COVER : (isVideoItem(item) ? getVideoThumbUrl(item.url, width) : toResizedImageUrl(item.url, width)); }
+function getOriginalDownloadUrl(url) { return (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) ? (url || '') : url.replace(/\/upload\/(?:f_auto,q_auto\/)?/, '/upload/fl_attachment/'); }
 
 function compressImage(file, maxDim = 3000, quality = 0.9) {
   return new Promise((resolve) => {
-    if (!file.type.startsWith('image/') || file.size <= 9.5 * 1024 * 1024) {
-      return resolve(file);
-    }
-    const img = new Image();
-    const objectUrl = URL.createObjectURL(file);
+    if (!file.type.startsWith('image/') || file.size <= 9.5 * 1024 * 1024) return resolve(file);
+    const img = new Image(), objectUrl = URL.createObjectURL(file);
     img.onload = () => {
       URL.revokeObjectURL(objectUrl);
       let { width, height } = img;
-      if (width > maxDim || height > maxDim) {
-        const scale = Math.min(maxDim / width, maxDim / height);
-        width = Math.round(width * scale);
-        height = Math.round(height * scale);
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
+      if (width > maxDim || height > maxDim) { const s = Math.min(maxDim / width, maxDim / height); width = Math.round(width * s); height = Math.round(height * s); }
+      const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
       canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-      canvas.toBlob((blob) => {
-        if (blob && blob.size < file.size) {
-          resolve(new File([blob], file.name.replace(/\.[^/.]+$/, ".jpg"), { type: "image/jpeg" }));
-        } else {
-          resolve(file);
-        }
-      }, "image/jpeg", quality);
+      canvas.toBlob((b) => resolve(b && b.size < file.size ? new File([b], file.name.replace(/\.[^/.]+$/, ".jpg"), { type: "image/jpeg" }) : file), "image/jpeg", quality);
     };
-    img.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      resolve(file);
-    };
+    img.onerror = () => { URL.revokeObjectURL(objectUrl); resolve(file); };
     img.src = objectUrl;
   });
 }
 
 async function uploadToCloudinary(file) {
   const isVideo = file.type.startsWith('video/');
-  const readyFile = isVideo ? file : await compressImage(file);
-
   const formData = new FormData();
-  formData.append("file", readyFile);
+  formData.append("file", isVideo ? file : await compressImage(file));
   formData.append("upload_preset", CLOUDINARY_PRESET);
-
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, {
-    method: "POST",
-    body: formData
-  });
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error("Cloudinary upload failed: " + errText);
-  }
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, { method: "POST", body: formData });
+  if (!res.ok) throw new Error("Cloudinary upload failed: " + await res.text());
   const json = await res.json();
-  const isVidRes = json.resource_type === 'video' || isVideo;
   const optimizedUrl = json.secure_url.replace("/upload/", "/upload/f_auto,q_auto/");
-
-  if (isVidRes) {
-    return { url: optimizedUrl, thumb: getVideoThumbUrl(json.secure_url, 450), type: "video", note: "", liked: false };
-  }
-  return { url: optimizedUrl, type: "image", note: "", liked: false };
+  return (json.resource_type === 'video' || isVideo)
+    ? { url: optimizedUrl, thumb: getVideoThumbUrl(json.secure_url, 450), type: "video", note: "", liked: false }
+    : { url: optimizedUrl, type: "image", note: "", liked: false };
 }
 
-function getTocPageCount() {
-  const totalTocItems = data.length + 1;
-  const raw = Math.max(1, Math.ceil(totalTocItems / TOC_PER_PAGE));
-  if (isMobilePortrait()) return raw;
-  return raw % 2 === 0 ? raw : raw + 1;
-}
-
-function formatDateLabel(isoDate) {
-  const [y, m, d] = isoDate.split('-').map(Number);
-  const dt = new Date(y, m - 1, d);
-  return dt.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase();
-}
-
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
-}
+function getTocPageCount() { const raw = Math.max(1, Math.ceil((data.length + 1) / TOC_PER_PAGE)); return isMobilePortrait() ? raw : (raw % 2 === 0 ? raw : raw + 1); }
+function formatDateLabel(isoDate) { const [y, m, d] = isoDate.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase(); }
+function escapeHtml(str) { return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s])); }
 
 function startThumbnailSlideshow() {
-  if (slideshowTimer) {
-    clearInterval(slideshowTimer);
-    slideshowTimer = null;
-  }
-
+  if (slideshowTimer) { clearInterval(slideshowTimer); slideshowTimer = null; }
   let tick = 0;
   slideshowTimer = setInterval(() => {
     if (isFlipping) return;
     tick++;
-    const wraps = document.querySelectorAll('#flipbook .instax-slideshow');
-    wraps.forEach((wrap, idx) => {
+    document.querySelectorAll('#flipbook .instax-slideshow').forEach((wrap, idx) => {
       if ((tick + idx) % 5 !== 0) return;
       const imgs = wrap.querySelectorAll('img');
       if (imgs.length < 2) return;
@@ -870,34 +445,16 @@ function startThumbnailSlideshow() {
   }, 3000);
 }
 
-/* Reliable tap handler so StPageFlip never swallows taps on cards or corner buttons */
 let tapStartX = 0, tapStartY = 0, tapStartTime = 0, lastTouchActionAt = 0;
-bookContainer.addEventListener('touchstart', (e) => {
-  if (e.touches.length !== 1) return;
-  tapStartX = e.touches[0].clientX;
-  tapStartY = e.touches[0].clientY;
-  tapStartTime = Date.now();
-}, { passive: true });
-
+bookContainer.addEventListener('touchstart', (e) => { if (e.touches.length === 1) { tapStartX = e.touches[0].clientX; tapStartY = e.touches[0].clientY; tapStartTime = Date.now(); } }, { passive: true });
 bookContainer.addEventListener('touchend', (e) => {
   if (e.changedTouches.length !== 1) return;
-  const dx = Math.abs(e.changedTouches[0].clientX - tapStartX);
-  const dy = Math.abs(e.changedTouches[0].clientY - tapStartY);
-  const dt = Date.now() - tapStartTime;
-  if (dx < 12 && dy < 12 && dt < 350) {
+  if (Math.abs(e.changedTouches[0].clientX - tapStartX) < 12 && Math.abs(e.changedTouches[0].clientY - tapStartY) < 12 && Date.now() - tapStartTime < 350) {
     const target = e.target.closest('[data-action]');
-    if (target) {
-      lastTouchActionAt = Date.now();
-      runBookAction(target);
-    }
+    if (target) { lastTouchActionAt = Date.now(); runBookAction(target); }
   }
 }, { passive: true });
-
-bookContainer.addEventListener('click', (e) => {
-  if (Date.now() - lastTouchActionAt < 450) return;
-  const target = e.target.closest('[data-action]');
-  if (target) runBookAction(target);
-});
+bookContainer.addEventListener('click', (e) => { if (Date.now() - lastTouchActionAt < 450) return; const target = e.target.closest('[data-action]'); if (target) runBookAction(target); });
 
 function runBookAction(el) {
   const act = el.dataset.action;
@@ -915,358 +472,131 @@ function runBookAction(el) {
 }
 
 function buildBook(startPage = 0, flipToAfter = null) {
-  if (slideshowTimer) {
-    clearInterval(slideshowTimer);
-    slideshowTimer = null;
-  }
+  if (slideshowTimer) { clearInterval(slideshowTimer); slideshowTimer = null; }
   isFlipping = false;
-
-  if (pageFlip) {
-    try { pageFlip.destroy(); } catch (e) {}
-    pageFlip = null;
-  }
+  if (pageFlip) { try { pageFlip.destroy(); } catch (e) {} pageFlip = null; }
 
   const portrait = isMobilePortrait();
-  lastIsPortrait = portrait;
   const { pageW, pageH, boxW, boxH } = computeBookDims(portrait);
-
   bookContainer.style.width = boxW + 'px';
   bookContainer.style.height = boxH + 'px';
-
   bookContainer.innerHTML = '';
   const container = document.createElement('div');
   container.id = 'flipbook';
   bookContainer.appendChild(container);
 
-  const sorted = [...data].sort((a,b) => {
-    if (sort === 'date') return new Date(b.date) - new Date(a.date);
-    return a.event.localeCompare(b.event) || (new Date(b.date) - new Date(a.date));
-  });
+  const sorted = [...data].sort((a,b) => sort === 'date' ? new Date(b.date) - new Date(a.date) : a.event.localeCompare(b.event) || (new Date(b.date) - new Date(a.date)));
   const tocItems = [...sorted, { isAddEvent: true }];
   const padThumb = getTocPageCount();
 
-  // 1. FRONT COVER (Page 0) — With Harry Potter Snitch Accent & Outside Note
+  // 1. FRONT COVER
   const coverEl = document.createElement('div');
   coverEl.className = 'pf-page page-cover';
   coverEl.dataset.density = 'hard';
-  coverEl.innerHTML = `
-    <div class="cover-layout" data-action="open-cover">
-      <div class="spine">
-        <div class="eyelet"></div><div class="lace"></div>
-        <svg class="bow" viewBox="0 0 80 60">
-          <path d="M12,30 C-2,12 28,8 16,30 C28,52 -2,48 12,30 Z" fill="none" stroke="#4a2c18" stroke-width="4.5"/>
-          <path d="M14,30 C32,14 56,16 42,30 C56,44 32,46 14,30 Z" fill="none" stroke="#5e3a24" stroke-width="4.5"/>
-          <path d="M14,30 L48,48 M14,30 L45,14" stroke="#4a2c18" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="14" cy="30" r="4.5" fill="#3a2214"/>
-        </svg>
-        <div class="eyelet"></div>
-      </div>
-      <div class="frame-wrap">
-        <div class="gold-frame">
-          <span class="corner-star cs-tl">&#10022;</span>
-          <span class="corner-star cs-tr">&#10022;</span>
-          <span class="corner-star cs-bl">&#10022;</span>
-          <span class="corner-star cs-br">&#10022;</span>
-          <div class="title">
-            <span class="l1"><span class="g">O</span><span class="r">U</span><span class="t">R</span></span>
-            <span class="l2"><span class="c">A</span><span class="g">D</span><span class="r">V</span><span class="t">E</span><span class="o">N</span><span class="c">T</span><span class="g">U</span><span class="r">R</span><span class="t">E</span></span>
-            <span class="l3"><span class="r">B</span><span class="g">O</span><span class="c">O</span><span class="t">K</span></span>
-          </div>
-          <div class="cover-center">
-            <div class="globe">
-              <svg width="75%" height="75%" viewBox="0 0 64 64">
-                <circle cx="32" cy="32" r="26" fill="#f5e9c6" stroke="#6b5335" stroke-width="2"/>
-                <path d="M16,22 Q26,14 36,20 T50,26 Q44,38 34,36 T18,42 Z" fill="#8b9a6b"/>
-                <path d="M24,42 Q34,46 44,40 L40,52 Q28,54 24,42 Z" fill="#8b9a6b"/>
-              </svg>
-            </div>
-            <div class="snitch-divider" aria-hidden="true">
-              <span class="snitch-line"></span>
-              <svg class="snitch-svg" viewBox="0 0 80 28">
-                <path d="M34,14 C24,5 12,4 4,8 C10,12 18,14 28,15 C18,17 12,20 7,23 C17,22 27,19 34,16 Z" fill="#f7df94" opacity=".9"/>
-                <path d="M46,14 C56,5 68,4 76,8 C70,12 62,14 52,15 C62,17 68,20 73,23 C63,22 53,19 46,16 Z" fill="#f7df94" opacity=".9"/>
-                <circle cx="40" cy="15" r="5.5" fill="#f2c95c" stroke="#8a5e14" stroke-width="1.2"/>
-                <path d="M36,14 Q40,11 44,14" fill="none" stroke="#fff4cc" stroke-width="1"/>
-              </svg>
-              <span class="snitch-line"></span>
-            </div>
-            <div class="cover-note">&#10022; &ldquo;Some time in December 26, 2026...&rdquo; &#10022;</div>
-          </div>
-          <div class="hint">Tap or Swipe to Open</div>
-        </div>
-      </div>
-    </div>`;
+  coverEl.innerHTML = `<div class="cover-layout" data-action="open-cover"><div class="spine"><div class="eyelet"></div><div class="lace"></div><svg class="bow" viewBox="0 0 80 60"><path d="M12,30 C-2,12 28,8 16,30 C28,52 -2,48 12,30 Z" fill="none" stroke="#4a2c18" stroke-width="4.5"/><path d="M14,30 C32,14 56,16 42,30 C56,44 32,46 14,30 Z" fill="none" stroke="#5e3a24" stroke-width="4.5"/><path d="M14,30 L48,48 M14,30 L45,14" stroke="#4a2c18" stroke-width="4" stroke-linecap="round"/><circle cx="14" cy="30" r="4.5" fill="#3a2214"/></svg><div class="eyelet"></div></div><div class="frame-wrap"><div class="gold-frame"><span class="corner-star cs-tl">&#10022;</span><span class="corner-star cs-tr">&#10022;</span><span class="corner-star cs-bl">&#10022;</span><span class="corner-star cs-br">&#10022;</span><div class="title"><span class="l1"><span class="g">O</span><span class="r">U</span><span class="t">R</span></span><span class="l2"><span class="c">A</span><span class="g">D</span><span class="r">V</span><span class="t">E</span><span class="o">N</span><span class="c">T</span><span class="g">U</span><span class="r">R</span><span class="t">E</span></span><span class="l3"><span class="r">B</span><span class="g">O</span><span class="c">O</span><span class="t">K</span></span></div><div class="cover-center"><div class="globe"><svg width="75%" height="75%" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#f5e9c6" stroke="#6b5335" stroke-width="2"/><path d="M16,22 Q26,14 36,20 T50,26 Q44,38 34,36 T18,42 Z" fill="#8b9a6b"/><path d="M24,42 Q34,46 44,40 L40,52 Q28,54 24,42 Z" fill="#8b9a6b"/></svg></div><div class="snitch-divider" aria-hidden="true"><span class="snitch-line"></span><svg class="snitch-svg" viewBox="0 0 80 28"><path d="M34,14 C24,5 12,4 4,8 C10,12 18,14 28,15 C18,17 12,20 7,23 C17,22 27,19 34,16 Z" fill="#f7df94" opacity=".92"/><path d="M46,14 C56,5 68,4 76,8 C70,12 62,14 52,15 C62,17 68,20 73,23 C63,22 53,19 46,16 Z" fill="#f7df94" opacity=".92"/><circle cx="40" cy="15" r="5.5" fill="#f2c95c" stroke="#8a5e14" stroke-width="1.2"/><path d="M36,14 Q40,11 44,14" fill="none" stroke="#fff4cc" stroke-width="1"/></svg><span class="snitch-line"></span></div><div class="cover-note">&ldquo;Some time in December 26, 2026...&rdquo;</div></div><div class="hint">Tap or Swipe to Open</div></div></div></div>`;
   container.appendChild(coverEl);
 
-  // 2. TABLE OF CONTENTS (4 Items per Page)
+  // 2. TABLE OF CONTENTS
   for (let p = 0; p < padThumb; p++) {
     const items = tocItems.slice(p * TOC_PER_PAGE, p * TOC_PER_PAGE + TOC_PER_PAGE);
     const pg = document.createElement('div');
     pg.className = 'pf-page my-page';
     const isLeft = p % 2 === 0;
-    const hdrHtml = portrait ? `
-      <button class="pill pill-nav" data-action="go-page" data-page="0">&#8592; Cover</button>
-      <div class="pills">
-        <button class="pill ${sort==='date'?'active':''}" data-action="sort" data-sort="date">Date</button>
-        <button class="pill ${sort==='event'?'active':''}" data-action="sort" data-sort="event">Name</button>
-        <button class="pill pill-add" data-action="new-event">+ Event</button>
-      </div>
-    ` : (isLeft ? `
-      <button class="pill pill-nav" data-action="go-page" data-page="0">&#8592; Cover</button>
-      <div class="pills">
-        <button class="pill ${sort==='date'?'active':''}" data-action="sort" data-sort="date">By Date</button>
-        <button class="pill ${sort==='event'?'active':''}" data-action="sort" data-sort="event">By Event</button>
-      </div>
-    ` : `
-      <h2>&#10022; ${sort==='date'?'Moments by Date':'Moments by Event'}</h2>
-      <button class="pill pill-add" data-action="new-event">+ Event</button>
-    `);
+    const hdrHtml = portrait
+      ? `<button class="pill pill-nav" data-action="go-page" data-page="0">&#8592; Cover</button><div class="pills"><button class="pill ${sort==='date'?'active':''}" data-action="sort" data-sort="date">Date</button><button class="pill ${sort==='event'?'active':''}" data-action="sort" data-sort="event">Name</button><button class="pill pill-add" data-action="new-event">+ Event</button></div>`
+      : (isLeft ? `<button class="pill pill-nav" data-action="go-page" data-page="0">&#8592; Cover</button><div class="pills"><button class="pill ${sort==='date'?'active':''}" data-action="sort" data-sort="date">By Date</button><button class="pill ${sort==='event'?'active':''}" data-action="sort" data-sort="event">By Event</button></div>`
+                : `<h2>&#10022; ${sort==='date'?'Moments by Date':'Moments by Event'}</h2><button class="pill pill-add" data-action="new-event">+ Event</button>`);
+    const ftrHtml = portrait
+      ? `<button class="corner-turn" data-action="prev-page">&#10094; Prev</button><span>&#10022; ${p + 1} / ${padThumb} &#10022;</span><button class="corner-turn" data-action="next-page">Next &#10095;</button>`
+      : (isLeft ? `<button class="corner-turn" data-action="prev-page">&#10094; Prev</button><span>TABLE OF CONTENTS &#10022; ${p + 1}</span>` : `<span>PAGE ${p + 1} OF ${padThumb}</span><button class="corner-turn" data-action="next-page">Next &#10095;</button>`);
 
-    const ftrHtml = portrait ? `
-      <button class="corner-turn" data-action="prev-page">&#10094; Prev</button>
-      <span>&#10022; ${p + 1} / ${padThumb} &#10022;</span>
-      <button class="corner-turn" data-action="next-page">Next &#10095;</button>
-    ` : (isLeft ? `
-      <button class="corner-turn" data-action="prev-page">&#10094; Prev</button>
-      <span>TABLE OF CONTENTS &#10022; ${p + 1}</span>
-    ` : `
-      <span>PAGE ${p + 1} OF ${padThumb}</span>
-      <button class="corner-turn" data-action="next-page">Next &#10095;</button>
-    `);
-
-    pg.innerHTML = `
-      <div class="page-inner">
-        <div class="hdr">${hdrHtml}</div>
-        <div class="grid">
-          ${items.map(i => {
-            if (i.isAddEvent) {
-              return `
-                <div class="add-slot" data-action="new-event">
-                  <svg viewBox="0 0 24 24">
-                    <rect x="3" y="4" width="18" height="18" rx="2"/>
-                    <line x1="16" y1="2" x2="16" y2="6"/>
-                    <line x1="8" y1="2" x2="8" y2="6"/>
-                    <line x1="3" y1="10" x2="21" y2="10"/>
-                    <line x1="12" y1="13" x2="12" y2="19"/>
-                    <line x1="9" y1="16" x2="15" y2="16"/>
-                  </svg>
-                  <span>+ Add Event</span>
-                </div>`;
-            }
-            const photoCount = Array.isArray(i.photos) ? i.photos.length : 0;
-            const slideUrls = photoCount > 0
-              ? i.photos.slice(0, MAX_SLIDESHOW_PHOTOS).map(ph => getItemThumbUrl(ph, 450))
-              : [toResizedImageUrl(i.cover, 450)];
-            const isSlideshow = slideUrls.length > 1;
-            return `
-              <div class="instax" data-action="open-event" data-id="${i.id}">
-                <button class="card-del-btn" title="Delete Event" data-action="del-event" data-id="${i.id}">&times;</button>
-                <div class="instax-thumb-wrap ${isSlideshow ? 'instax-slideshow' : ''}" data-slide-idx="0">
-                  ${slideUrls.map((url, sIdx) => `
-                    <img src="${url}" alt="${escapeHtml(i.event)}" class="${sIdx === 0 ? 'active' : ''}" loading="lazy" decoding="async">
-                  `).join('')}
-                  ${photoCount > 0 ? `<span class="count-pill">${photoCount}</span>` : ''}
-                </div>
-                <div class="instax-main">${escapeHtml(i.event)}</div>
-                <div class="instax-sub">${escapeHtml(i.dLabel)}</div>
-              </div>`;
-          }).join('')}
-        </div>
-        <div class="ftr">${ftrHtml}</div>
-      </div>`;
+    pg.innerHTML = `<div class="page-inner"><div class="hdr">${hdrHtml}</div><div class="grid">${items.map(i => {
+      if (i.isAddEvent) return `<div class="add-slot" data-action="new-event"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="13" x2="12" y2="19"/><line x1="9" y1="16" x2="15" y2="16"/></svg><span>+ Add Event</span></div>`;
+      const photoCount = Array.isArray(i.photos) ? i.photos.length : 0;
+      const slideUrls = photoCount > 0 ? i.photos.slice(0, MAX_SLIDESHOW_PHOTOS).map(ph => getItemThumbUrl(ph, 450)) : [toResizedImageUrl(i.cover, 450)];
+      return `<div class="instax" data-action="open-event" data-id="${i.id}"><button class="card-del-btn" title="Delete Event" data-action="del-event" data-id="${i.id}">&times;</button><div class="instax-thumb-wrap ${slideUrls.length > 1 ? 'instax-slideshow' : ''}" data-slide-idx="0">${slideUrls.map((u, idx) => `<img src="${u}" alt="${escapeHtml(i.event)}" class="${idx === 0 ? 'active' : ''}" loading="lazy" decoding="async">`).join('')}${photoCount > 0 ? `<span class="count-pill">${photoCount}</span>` : ''}</div><div class="instax-main">${escapeHtml(i.event)}</div><div class="instax-sub">${escapeHtml(i.dLabel)}</div></div>`;
+    }).join('')}</div><div class="ftr">${ftrHtml}</div></div>`;
     container.appendChild(pg);
   }
 
-  // 3. SELECTED EVENT'S PHOTO PAGES (4 Instax photos/videos per page)
+  // 3. SELECTED EVENT PAGES
   if (activeEventId !== null) {
     const ev = data.find(x => x.id === activeEventId);
     if (ev) {
       const photos = Array.isArray(ev.photos) ? ev.photos : [];
       const items = [...photos, { isAdd: true }];
-      const perPage = 4;
-      const evPagesCount = Math.ceil(items.length / perPage);
+      const evPagesCount = Math.ceil(items.length / 4);
       const padEv = portrait ? evPagesCount : (evPagesCount % 2 === 0 ? evPagesCount : evPagesCount + 1);
 
       for (let p = 0; p < padEv; p++) {
-        const quad = items.slice(p * perPage, p * perPage + perPage);
+        const quad = items.slice(p * 4, p * 4 + 4);
         const pg = document.createElement('div');
         pg.className = 'pf-page my-page';
         const isLeft = p % 2 === 0;
-
         const renderSlot = (item, offset) => {
           if (!item) return '<div></div>';
-          if (item.isAdd) {
-            return `
-              <div class="add-slot" data-action="add-photo">
-                <svg viewBox="0 0 24 24">
-                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                  <circle cx="12" cy="13" r="3.5"/>
-                  <path d="M12 11.2v3.6M10.2 13h3.6" stroke-width="1.6"/>
-                </svg>
-                <span>+ Add Media</span>
-              </div>`;
-          }
-          const globalIdx = p * perPage + offset;
-          const safeNote = escapeHtml((item.note || '').trim());
-          const isVid = isVideoItem(item);
-          const thumbSrc = getItemThumbUrl(item, 450);
-          return `
-            <div class="slot" data-action="open-photo" data-id="${ev.id}" data-idx="${globalIdx}">
-              <button class="card-del-btn" title="Delete" data-action="del-photo" data-id="${ev.id}" data-idx="${globalIdx}">&times;</button>
-              <div class="slot-img-wrap">
-                <img src="${thumbSrc}" alt="${safeNote || escapeHtml(ev.event)}" loading="lazy" decoding="async">
-                ${isVid ? '<div class="play-badge"></div>' : ''}
-                <div class="slot-heart-badge ${item.liked ? 'liked' : ''}" data-heart-ev="${ev.id}" data-heart-idx="${globalIdx}">&#10084;</div>
-              </div>
-              <div class="instax-chin">
-                ${safeNote ? `<div class="note">${safeNote}</div>` : ''}
-              </div>
-            </div>`;
+          if (item.isAdd) return `<div class="add-slot" data-action="add-photo"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="3.5"/><path d="M12 11.2v3.6M10.2 13h3.6" stroke-width="1.6"/></svg><span>+ Add Media</span></div>`;
+          const globalIdx = p * 4 + offset, safeNote = escapeHtml((item.note || '').trim());
+          return `<div class="slot" data-action="open-photo" data-id="${ev.id}" data-idx="${globalIdx}"><button class="card-del-btn" title="Delete" data-action="del-photo" data-id="${ev.id}" data-idx="${globalIdx}">&times;</button><div class="slot-img-wrap"><img src="${getItemThumbUrl(item, 450)}" alt="${safeNote || escapeHtml(ev.event)}" loading="lazy" decoding="async">${isVideoItem(item) ? '<div class="play-badge"></div>' : ''}<div class="slot-heart-badge ${item.liked ? 'liked' : ''}" data-heart-ev="${ev.id}" data-heart-idx="${globalIdx}">&#10084;</div></div><div class="instax-chin">${safeNote ? `<div class="note">${safeNote}</div>` : ''}</div></div>`;
         };
+        const evFtrHtml = portrait
+          ? `<button class="corner-turn" data-action="prev-page">&#10094; Prev</button><span>&#10022; ${p + 1} / ${padEv} &#10022;</span><button class="corner-turn" data-action="next-page">Next &#10095;</button>`
+          : (isLeft ? `<button class="corner-turn" data-action="prev-page">&#10094; Prev</button><span>${escapeHtml(ev.dLabel)}</span>` : `<span>PAGE ${p + 1} OF ${padEv}</span><button class="corner-turn" data-action="next-page">Next &#10095;</button>`);
 
-        const evFtrHtml = portrait ? `
-          <button class="corner-turn" data-action="prev-page">&#10094; Prev</button>
-          <span>&#10022; ${p + 1} / ${padEv} &#10022;</span>
-          <button class="corner-turn" data-action="next-page">Next &#10095;</button>
-        ` : (isLeft ? `
-          <button class="corner-turn" data-action="prev-page">&#10094; Prev</button>
-          <span>${escapeHtml(ev.dLabel)}</span>
-        ` : `
-          <span>PAGE ${p + 1} OF ${padEv}</span>
-          <button class="corner-turn" data-action="next-page">Next &#10095;</button>
-        `);
-
-        pg.innerHTML = `
-          <div class="page-inner">
-            <div class="hdr">
-              ${(portrait || isLeft) ? `<button class="pill pill-nav" data-action="go-page" data-page="1">&#8592; Contents</button>` : ''}
-              <h2>${escapeHtml(ev.event)}</h2>
-              ${(!portrait && !isLeft) ? `<span style="font-size:.6rem;color:#664e2b">${escapeHtml(ev.dLabel)}</span>` : ''}
-            </div>
-            <div class="photo-stack">
-              ${renderSlot(quad[0], 0)}
-              ${renderSlot(quad[1], 1)}
-              ${renderSlot(quad[2], 2)}
-              ${renderSlot(quad[3], 3)}
-            </div>
-            <div class="ftr">${evFtrHtml}</div>
-          </div>`;
+        pg.innerHTML = `<div class="page-inner"><div class="hdr">${(portrait || isLeft) ? `<button class="pill pill-nav" data-action="go-page" data-page="1">&#8592; Contents</button>` : ''}<h2>${escapeHtml(ev.event)}</h2>${(!portrait && !isLeft) ? `<span style="font-size:.6rem;color:#664e2b">${escapeHtml(ev.dLabel)}</span>` : ''}</div><div class="photo-stack">${renderSlot(quad[0], 0)}${renderSlot(quad[1], 1)}${renderSlot(quad[2], 2)}${renderSlot(quad[3], 3)}</div><div class="ftr">${evFtrHtml}</div></div>`;
         container.appendChild(pg);
       }
 
-      // End-of-Event Page
       const returnPg = document.createElement('div');
       returnPg.className = 'pf-page my-page';
-      returnPg.innerHTML = `
-        <div class="page-inner">
-          <div class="toc-return-box">
-            <p>&#10022; End of "${escapeHtml(ev.event)}" &#10022;</p>
-            <button class="toc-btn" data-action="go-page" data-page="1">&#8592; Back to Table of Contents</button>
-            <button class="del-event-btn" data-action="del-event" data-id="${ev.id}">&#128465; Delete This Event</button>
-          </div>
-          <div class="ftr">
-            <button class="corner-turn" data-action="prev-page">&#10094; Prev</button>
-            <span>END &#10022;</span>
-          </div>
-        </div>`;
+      returnPg.innerHTML = `<div class="page-inner"><div class="toc-return-box"><p>&#10022; End of "${escapeHtml(ev.event)}" &#10022;</p><button class="toc-btn" data-action="go-page" data-page="1">&#8592; Back to Table of Contents</button><button class="del-event-btn" data-action="del-event" data-id="${ev.id}">&#128465; Delete This Event</button></div><div class="ftr"><button class="corner-turn" data-action="prev-page">&#10094; Prev</button><span>END &#10022;</span></div></div>`;
       container.appendChild(returnPg);
     }
   }
 
-  // 4. BACK COVER — Classic Up Quote + Hogwarts Wax Seal & Mischief Managed
+  // 4. BACK COVER
   const backEl = document.createElement('div');
   backEl.className = 'pf-page page-cover';
   backEl.dataset.density = 'hard';
-  backEl.innerHTML = `
-    <div class="back-cover-inner">
-      <div class="back-quote">"Thanks for the adventure &mdash;<br>now go have a new one!"</div>
-      <div class="wax-seal">&#10022;</div>
-      <div class="mischief">Mischief Managed &#10022;</div>
-    </div>`;
+  backEl.innerHTML = `<div class="back-cover-inner"><div class="back-quote">"Thanks for the adventure &mdash;<br>now go have a new one!"</div><div class="wax-seal">&#10022;</div><div class="mischief">Mischief Managed &#10022;</div></div>`;
   container.appendChild(backEl);
 
   pageFlip = new St.PageFlip(container, {
-    width: pageW,
-    height: pageH,
-    size: 'fixed',
-    showCover: true,
-    usePortrait: portrait,
-    drawShadow: !portrait,
-    flippingTime: portrait ? 380 : 520,
-    maxShadowOpacity: portrait ? 0.12 : 0.35,
-    swipeDistance: 35,
-    mobileScrollSupport: false,
-    showPageCorners: false,
-    disableFlipByClick: true
+    width: pageW, height: pageH, size: 'fixed',
+    showCover: true, usePortrait: portrait, drawShadow: !portrait,
+    flippingTime: portrait ? 380 : 520, maxShadowOpacity: portrait ? 0.12 : 0.35,
+    swipeDistance: 35, mobileScrollSupport: false, showPageCorners: false, disableFlipByClick: true
   });
 
   pageFlip.loadFromHTML(container.querySelectorAll('.pf-page'));
+  pageFlip.on('flip', (e) => { bar.classList.toggle('show', e.data > 0); spawnFlipSparkles(); });
+  pageFlip.on('changeState', (e) => { isFlipping = (e.data !== 'read'); });
 
-  pageFlip.on('flip', (e) => {
-    bar.classList.toggle('show', e.data > 0);
-  });
-
-  pageFlip.on('changeState', (e) => {
-    isFlipping = (e.data !== 'read');
-  });
-
-  const maxIdx = container.querySelectorAll('.pf-page').length - 1;
-  const safeStart = Math.min(Math.max(0, startPage), maxIdx);
+  const safeStart = Math.min(Math.max(0, startPage), container.querySelectorAll('.pf-page').length - 1);
   if (safeStart > 0) pageFlip.turnToPage(safeStart);
   bar.classList.toggle('show', safeStart > 0);
-
   startThumbnailSlideshow();
-
-  if (flipToAfter !== null) {
-    requestAnimationFrame(() => {
-      if (pageFlip) pageFlip.flip(flipToAfter);
-    });
-  }
+  if (flipToAfter !== null) requestAnimationFrame(() => { if (pageFlip) pageFlip.flip(flipToAfter); });
 }
 
 let resizeTimer = null;
-window.addEventListener('resize', () => {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => {
-    const cur = pageFlip ? pageFlip.getCurrentPageIndex() : 0;
-    buildBook(cur);
-  }, 250);
-});
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => buildBook(pageFlip ? pageFlip.getCurrentPageIndex() : 0), 250); });
 
 function goPrevPage() {
   if (!pageFlip) return;
   const cur = pageFlip.getCurrentPageIndex();
   if (cur <= 0) return;
-  if (isMobilePortrait()) {
-    pageFlip.turnToPage(cur - 1);
-    bar.classList.toggle('show', cur - 1 > 0);
-  } else {
-    pageFlip.flipPrev();
-  }
+  if (isMobilePortrait()) { pageFlip.turnToPage(cur - 1); bar.classList.toggle('show', cur - 1 > 0); spawnFlipSparkles(); }
+  else pageFlip.flipPrev();
 }
-
 function goToPage(idx) {
   if (!pageFlip) return;
   const cur = pageFlip.getCurrentPageIndex();
-  if (isMobilePortrait() && idx < cur) {
-    pageFlip.turnToPage(idx);
-    bar.classList.toggle('show', idx > 0);
-  } else {
-    pageFlip.flip(idx);
-  }
+  if (isMobilePortrait() && idx < cur) { pageFlip.turnToPage(idx); bar.classList.toggle('show', idx > 0); spawnFlipSparkles(); }
+  else pageFlip.flip(idx);
 }
-
-function openEvent(id) {
-  const currentTocPage = pageFlip ? pageFlip.getCurrentPageIndex() : 1;
-  activeEventId = id;
-  const eventStartPage = 1 + getTocPageCount();
-  buildBook(currentTocPage, eventStartPage);
-}
-
-function changeSort(mode) {
-  sort = mode;
-  buildBook(1);
-}
+function openEvent(id) { const cur = pageFlip ? pageFlip.getCurrentPageIndex() : 1; activeEventId = id; buildBook(cur, 1 + getTocPageCount()); }
+function changeSort(mode) { sort = mode; buildBook(1); }
 
 /* Create New Event */
 function openNewEventModal() {
@@ -1275,164 +605,93 @@ function openNewEventModal() {
   document.getElementById('evFileCount').textContent = 'No files selected yet';
   document.getElementById('newEventModal').classList.add('active');
 }
-
-function closeNewEventModal() {
-  document.getElementById('newEventModal').classList.remove('active');
-}
-
-evPhotosInput.addEventListener('change', () => {
-  const count = evPhotosInput.files.length;
-  document.getElementById('evFileCount').textContent =
-    count === 0 ? 'No files selected yet' : `${count} ${count === 1 ? 'file' : 'files'} selected`;
-});
+function closeNewEventModal() { document.getElementById('newEventModal').classList.remove('active'); }
+evPhotosInput.addEventListener('change', () => { const c = evPhotosInput.files.length; document.getElementById('evFileCount').textContent = c === 0 ? 'No files selected yet' : `${c} ${c === 1 ? 'file' : 'files'} selected`; });
 
 document.getElementById('newEventForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const name = document.getElementById('evNameInput').value.trim();
-  const dateVal = document.getElementById('evDateInput').value;
+  const name = document.getElementById('evNameInput').value.trim(), dateVal = document.getElementById('evDateInput').value;
   if (!name || !dateVal) return;
-
   const files = Array.from(evPhotosInput.files);
   closeNewEventModal();
   showLoading("Creating your adventure...", files.length ? `Uploading 0 of ${files.length} files` : "Saving to database");
-
   try {
     const uploadedItems = [];
     for (let i = 0; i < files.length; i++) {
       const label = files[i].type.startsWith('video/') ? 'Video' : 'Photo';
       showLoading(`Uploading ${label.toLowerCase()}...`, `${label} ${i + 1} of ${files.length}`);
-      const item = await uploadToCloudinary(files[i]);
-      uploadedItems.push(item);
+      uploadedItems.push(await uploadToCloudinary(files[i]));
     }
-
     showLoading("Saving adventure...", "Writing to cloud database");
     const newDocData = {
-      event: name,
-      date: dateVal,
-      dLabel: formatDateLabel(dateVal),
+      event: name, date: dateVal, dLabel: formatDateLabel(dateVal),
       cover: uploadedItems.length > 0 ? getItemThumbUrl(uploadedItems[0], 450) : FALLBACK_COVER,
-      photos: uploadedItems,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      photos: uploadedItems, createdAt: firebase.firestore.FieldValue.serverTimestamp()
     };
-
     const docRef = await eventsCol.add(newDocData);
     data.unshift({ id: docRef.id, ...newDocData });
-
-    hideLoading();
-    activeEventId = docRef.id;
-    const eventStartPage = 1 + getTocPageCount();
-    buildBook(1, eventStartPage);
-  } catch (err) {
-    hideLoading();
-    console.error(err);
-    alert("Could not save event.\n\nDetails: " + err.message);
-  }
+    hideLoading(); activeEventId = docRef.id; buildBook(1, 1 + getTocPageCount());
+  } catch (err) { hideLoading(); alert("Could not save event.\n\nDetails: " + err.message); }
 });
 
-/* Add Photo or Video inside Existing Event */
-function triggerAddPhoto() {
-  addPhotoInput.click();
-}
-
+/* Add Media to Existing Event */
+function triggerAddPhoto() { addPhotoInput.click(); }
 addPhotoInput.addEventListener('change', async (e) => {
   const files = Array.from(e.target.files);
   if (!files.length || activeEventId === null) return;
   const ev = data.find(x => x.id === activeEventId);
   if (!ev) return;
-
   addPhotoInput.value = '';
   showLoading("Adding memories...", `Uploading 0 of ${files.length} files`);
-
   try {
     const newItems = [];
     for (let i = 0; i < files.length; i++) {
       const label = files[i].type.startsWith('video/') ? 'Video' : 'Photo';
       showLoading(`Uploading ${label.toLowerCase()}...`, `${label} ${i + 1} of ${files.length}`);
-      const item = await uploadToCloudinary(files[i]);
-      newItems.push(item);
+      newItems.push(await uploadToCloudinary(files[i]));
     }
-
     const updatedPhotos = [...(ev.photos || []), ...newItems];
     const updatedCover = (ev.cover === FALLBACK_COVER && newItems.length > 0) ? getItemThumbUrl(newItems[0], 450) : ev.cover;
-
     showLoading("Saving...", "Updating adventure");
     await eventsCol.doc(ev.id).update({ photos: updatedPhotos, cover: updatedCover });
-
-    ev.photos = updatedPhotos;
-    ev.cover = updatedCover;
-
-    hideLoading();
-    const curPage = pageFlip ? pageFlip.getCurrentPageIndex() : 1;
-    buildBook(curPage);
-  } catch (err) {
-    hideLoading();
-    console.error(err);
-    alert("Could not upload file.\n\nDetails: " + err.message);
-  }
+    ev.photos = updatedPhotos; ev.cover = updatedCover;
+    hideLoading(); buildBook(pageFlip ? pageFlip.getCurrentPageIndex() : 1);
+  } catch (err) { hideLoading(); alert("Could not upload file.\n\nDetails: " + err.message); }
 });
 
-/* Delete Entire Event */
+/* Delete Event / Photo */
 function confirmDeleteEvent(eventId) {
   const ev = data.find(x => x.id === eventId);
   if (!ev) return;
-  openConfirmModal(
-    `Delete "${ev.event}"?`,
-    "This will permanently remove this event and all its entries from your album database.",
-    async () => {
-      showLoading("Deleting adventure...", "Removing from database");
-      try {
-        await eventsCol.doc(eventId).delete();
-        data = data.filter(x => x.id !== eventId);
-        if (activeEventId === eventId) activeEventId = null;
-        hideLoading();
-        buildBook(1);
-      } catch (err) {
-        hideLoading();
-        console.error(err);
-        alert("Could not delete event.\n\nDetails: " + err.message);
-      }
-    }
-  );
+  openConfirmModal(`Delete "${ev.event}"?`, "This will permanently remove this event and all its entries from your album database.", async () => {
+    showLoading("Deleting adventure...", "Removing from database");
+    try {
+      await eventsCol.doc(eventId).delete();
+      data = data.filter(x => x.id !== eventId);
+      if (activeEventId === eventId) activeEventId = null;
+      hideLoading(); buildBook(1);
+    } catch (err) { hideLoading(); alert("Could not delete event.\n\nDetails: " + err.message); }
+  });
 }
 
-/* Delete Individual Photo or Video */
 function confirmDeletePhoto(eventId, photoIndex) {
   const ev = data.find(x => x.id === eventId);
   if (!ev || !Array.isArray(ev.photos) || !ev.photos[photoIndex]) return;
-  const item = ev.photos[photoIndex];
-  const itemType = isVideoItem(item) ? "video" : "photo";
-  const label = item.note ? `"${item.note}"` : `this ${itemType}`;
-
-  openConfirmModal(
-    `Delete ${isVideoItem(item) ? 'Video' : 'Photo'}?`,
-    `Remove ${label} from "${ev.event}"? This will update your album database immediately.`,
-    async () => {
-      minimizePhoto();
-      showLoading(`Deleting ${itemType}...`, "Updating database");
-      try {
-        const updatedPhotos = ev.photos.filter((_, idx) => idx !== photoIndex);
-        let updatedCover = ev.cover;
-        if (ev.cover === item.url || ev.cover === item.thumb) {
-          updatedCover = updatedPhotos.length > 0 ? getItemThumbUrl(updatedPhotos[0], 450) : FALLBACK_COVER;
-        }
-
-        await eventsCol.doc(eventId).update({ photos: updatedPhotos, cover: updatedCover });
-        ev.photos = updatedPhotos;
-        ev.cover = updatedCover;
-
-        const curPage = pageFlip ? pageFlip.getCurrentPageIndex() : 1;
-        hideLoading();
-        buildBook(curPage);
-      } catch (err) {
-        hideLoading();
-        console.error(err);
-        alert("Could not delete item.\n\nDetails: " + err.message);
-      }
-    }
-  );
+  const item = ev.photos[photoIndex], itemType = isVideoItem(item) ? "video" : "photo";
+  openConfirmModal(`Delete ${isVideoItem(item) ? 'Video' : 'Photo'}?`, `Remove ${item.note ? `"${item.note}"` : `this ${itemType}`} from "${ev.event}"?`, async () => {
+    minimizePhoto(); showLoading(`Deleting ${itemType}...`, "Updating database");
+    try {
+      const updatedPhotos = ev.photos.filter((_, idx) => idx !== photoIndex);
+      let updatedCover = ev.cover;
+      if (ev.cover === item.url || ev.cover === item.thumb) updatedCover = updatedPhotos.length > 0 ? getItemThumbUrl(updatedPhotos[0], 450) : FALLBACK_COVER;
+      await eventsCol.doc(eventId).update({ photos: updatedPhotos, cover: updatedCover });
+      ev.photos = updatedPhotos; ev.cover = updatedCover;
+      hideLoading(); buildBook(pageFlip ? pageFlip.getCurrentPageIndex() : 1);
+    } catch (err) { hideLoading(); alert("Could not delete item.\n\nDetails: " + err.message); }
+  });
 }
 
-/* === INSTAGRAM-INSPIRED FULLSCREEN CAROUSEL VIEWER === */
+/* Instagram-Inspired Viewer */
 function openFullPhoto(eventId, photoIndex) {
   const ev = data.find(x => x.id === eventId);
   if (!ev || !ev.photos || !ev.photos[photoIndex]) return;
@@ -1446,77 +705,46 @@ function renderModalPhoto(slideDir = 0) {
   const { eventId, photoIndex } = currentModalPhoto;
   const ev = data.find(x => x.id === eventId);
   if (!ev || !ev.photos || !ev.photos[photoIndex]) return;
-
-  const total = ev.photos.length;
-  const item = ev.photos[photoIndex];
+  const total = ev.photos.length, item = ev.photos[photoIndex];
 
   document.getElementById('igEventName').textContent = ev.event;
   document.getElementById('igEventDate').textContent = ev.dLabel;
   document.getElementById('igCounter').textContent = `${photoIndex + 1} / ${total}`;
-
   document.getElementById('igPrevBtn').classList.toggle('hidden', photoIndex <= 0);
   document.getElementById('igNextBtn').classList.toggle('hidden', photoIndex >= total - 1);
 
   const innerEl = document.getElementById('igMediaInner');
-  innerEl.style.transition = '';
-  innerEl.style.transform = '';
+  innerEl.style.transition = ''; innerEl.style.transform = '';
   innerEl.classList.remove('slide-from-right', 'slide-from-left');
-  if (slideDir !== 0) {
-    void innerEl.offsetWidth;
-    innerEl.classList.add(slideDir > 0 ? 'slide-from-right' : 'slide-from-left');
-  }
+  if (slideDir !== 0) { void innerEl.offsetWidth; innerEl.classList.add(slideDir > 0 ? 'slide-from-right' : 'slide-from-left'); }
 
-  const imgEl = document.getElementById('modalImg');
-  const vidEl = document.getElementById('modalVideo');
-
+  const imgEl = document.getElementById('modalImg'), vidEl = document.getElementById('modalVideo');
   if (isVideoItem(item)) {
-    imgEl.style.display = 'none';
-    imgEl.src = '';
-    vidEl.src = item.url;
-    vidEl.poster = getItemThumbUrl(item, 900);
-    vidEl.style.display = 'block';
-    vidEl.play().catch(() => {});
+    imgEl.style.display = 'none'; imgEl.src = '';
+    vidEl.src = item.url; vidEl.poster = getItemThumbUrl(item, 900);
+    vidEl.style.display = 'block'; vidEl.play().catch(() => {});
   } else {
-    vidEl.pause();
-    vidEl.removeAttribute('src');
-    vidEl.load();
-    vidEl.style.display = 'none';
-    imgEl.src = toResizedImageUrl(item.url, 1600);
-    imgEl.style.display = 'block';
+    vidEl.pause(); vidEl.removeAttribute('src'); vidEl.load(); vidEl.style.display = 'none';
+    imgEl.src = toResizedImageUrl(item.url, 1600); imgEl.style.display = 'block';
   }
 
   [photoIndex - 1, photoIndex + 1].forEach(adj => {
-    if (adj >= 0 && adj < total && !isVideoItem(ev.photos[adj])) {
-      const pre = new Image();
-      pre.src = toResizedImageUrl(ev.photos[adj].url, 1600);
-    }
+    if (adj >= 0 && adj < total && !isVideoItem(ev.photos[adj])) { const pre = new Image(); pre.src = toResizedImageUrl(ev.photos[adj].url, 1600); }
   });
 
   const dotsEl = document.getElementById('igDots');
-  if (total <= 1) {
-    dotsEl.innerHTML = '';
-  } else {
-    const maxDots = 9;
-    let start = Math.max(0, Math.min(photoIndex - Math.floor(maxDots / 2), total - maxDots));
-    let end = Math.min(total, start + maxDots);
+  if (total <= 1) dotsEl.innerHTML = '';
+  else {
+    const start = Math.max(0, Math.min(photoIndex - 4, total - 9)), end = Math.min(total, start + 9);
     let html = '';
-    for (let i = start; i < end; i++) {
-      html += `<span class="ig-dot ${i === photoIndex ? 'active' : ''}"></span>`;
-    }
+    for (let i = start; i < end; i++) html += `<span class="ig-dot ${i === photoIndex ? 'active' : ''}"></span>`;
     dotsEl.innerHTML = html;
   }
 
   document.getElementById('igLikeBtn').classList.toggle('liked', Boolean(item.liked));
-
-  const capEl = document.getElementById('modalCap');
-  const cleanNote = (item.note || '').trim();
-  if (cleanNote) {
-    capEl.textContent = cleanNote;
-    capEl.classList.remove('empty-hint');
-  } else {
-    capEl.textContent = 'Swipe or use arrow keys to browse • Double-tap to favorite';
-    capEl.classList.add('empty-hint');
-  }
+  const capEl = document.getElementById('modalCap'), cleanNote = (item.note || '').trim();
+  capEl.textContent = cleanNote || 'Swipe or use arrow keys to browse • Double-tap to favorite';
+  capEl.classList.toggle('empty-hint', !cleanNote);
   cancelEditCaption();
 }
 
@@ -1535,105 +763,47 @@ async function toggleLikeCurrentPhoto(forceTrue = false) {
   const { eventId, photoIndex } = currentModalPhoto;
   const ev = data.find(x => x.id === eventId);
   if (!ev || !ev.photos || !ev.photos[photoIndex]) return;
-
   const newLiked = forceTrue ? true : !ev.photos[photoIndex].liked;
   ev.photos[photoIndex].liked = newLiked;
   document.getElementById('igLikeBtn').classList.toggle('liked', newLiked);
-
-  document.querySelectorAll(`[data-heart-ev="${eventId}"][data-heart-idx="${photoIndex}"]`)
-    .forEach(badge => badge.classList.toggle('liked', newLiked));
-
-  if (newLiked) triggerHeartPop();
-
-  try {
-    await eventsCol.doc(eventId).update({ photos: ev.photos });
-  } catch (err) {
-    console.error("Could not save favorite:", err);
-  }
+  document.querySelectorAll(`[data-heart-ev="${eventId}"][data-heart-idx="${photoIndex}"]`).forEach(b => b.classList.toggle('liked', newLiked));
+  if (newLiked) { const h = document.getElementById('igHeartPop'); h.classList.remove('animate'); void h.offsetWidth; h.classList.add('animate'); }
+  try { await eventsCol.doc(eventId).update({ photos: ev.photos }); } catch (err) { console.error(err); }
 }
 
-function triggerHeartPop() {
-  const heart = document.getElementById('igHeartPop');
-  heart.classList.remove('animate');
-  void heart.offsetWidth;
-  heart.classList.add('animate');
-}
-
-/* Live Drag-to-Swipe (Touch + Mouse) & Double-Tap to Heart */
-const igStage = document.getElementById('igMediaStage');
-const igInner = document.getElementById('igMediaInner');
+const igStage = document.getElementById('igMediaStage'), igInner = document.getElementById('igMediaInner');
 let dragActive = false, dragStartX = 0, dragStartY = 0, dragDx = 0, lastStageTap = 0;
 
-function startStageDrag(x, y, target) {
-  if (target.closest('button') || target.tagName === 'VIDEO') return;
-  dragActive = true;
-  dragStartX = x;
-  dragStartY = y;
-  dragDx = 0;
-  igInner.style.transition = 'none';
-}
-
-function moveStageDrag(x, y) {
-  if (!dragActive) return;
-  const dx = x - dragStartX;
-  const dy = y - dragStartY;
-  if (Math.abs(dx) > Math.abs(dy)) {
-    dragDx = dx;
-    igInner.style.transform = `translateX(${dx * 0.55}px)`;
-  }
-}
-
+function startStageDrag(x, y, target) { if (target.closest('button') || target.tagName === 'VIDEO') return; dragActive = true; dragStartX = x; dragStartY = y; dragDx = 0; igInner.style.transition = 'none'; }
+function moveStageDrag(x, y) { if (!dragActive) return; const dx = x - dragStartX, dy = y - dragStartY; if (Math.abs(dx) > Math.abs(dy)) { dragDx = dx; igInner.style.transform = `translateX(${dx * 0.55}px)`; } }
 function endStageDrag(target) {
   if (!dragActive) return;
   dragActive = false;
-  if (Math.abs(dragDx) > 48) {
-    navigateModalPhoto(dragDx < 0 ? 1 : -1);
-    dragDx = 0;
-    return;
-  }
-  igInner.style.transition = 'transform .2s ease';
-  igInner.style.transform = 'translateX(0)';
+  if (Math.abs(dragDx) > 48) { navigateModalPhoto(dragDx < 0 ? 1 : -1); dragDx = 0; return; }
+  igInner.style.transition = 'transform .2s ease'; igInner.style.transform = 'translateX(0)';
   if (Math.abs(dragDx) < 10 && target.tagName !== 'VIDEO') {
     const now = Date.now();
-    if (now - lastStageTap < 300) {
-      toggleLikeCurrentPhoto(true);
-      lastStageTap = 0;
-    } else {
-      lastStageTap = now;
-    }
+    if (now - lastStageTap < 300) { toggleLikeCurrentPhoto(true); lastStageTap = 0; }
+    else lastStageTap = now;
   }
   dragDx = 0;
 }
 
-igStage.addEventListener('touchstart', (e) => {
-  if (e.touches.length === 1) startStageDrag(e.touches[0].clientX, e.touches[0].clientY, e.target);
-}, { passive: true });
-igStage.addEventListener('touchmove', (e) => {
-  if (e.touches.length === 1) moveStageDrag(e.touches[0].clientX, e.touches[0].clientY);
-}, { passive: true });
+igStage.addEventListener('touchstart', (e) => { if (e.touches.length === 1) startStageDrag(e.touches[0].clientX, e.touches[0].clientY, e.target); }, { passive: true });
+igStage.addEventListener('touchmove', (e) => { if (e.touches.length === 1) moveStageDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
 igStage.addEventListener('touchend', (e) => endStageDrag(e.target), { passive: true });
+igStage.addEventListener('mousedown', (e) => { if (e.button === 0) startStageDrag(e.clientX, e.clientY, e.target); });
+window.addEventListener('mousemove', (e) => { if (dragActive) moveStageDrag(e.clientX, e.clientY); });
+window.addEventListener('mouseup', (e) => { if (dragActive) endStageDrag(e.target); });
 
-igStage.addEventListener('mousedown', (e) => {
-  if (e.button === 0) startStageDrag(e.clientX, e.clientY, e.target);
-});
-window.addEventListener('mousemove', (e) => {
-  if (dragActive) moveStageDrag(e.clientX, e.clientY);
-});
-window.addEventListener('mouseup', (e) => {
-  if (dragActive) endStageDrag(e.target);
-});
-
-/* Keyboard Arrow Support for Both Viewer and Book */
 window.addEventListener('keydown', (e) => {
   if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
-
   if (document.getElementById('photoModal').classList.contains('active')) {
     if (e.key === 'ArrowRight') navigateModalPhoto(1);
     else if (e.key === 'ArrowLeft') navigateModalPhoto(-1);
     else if (e.key === 'Escape') minimizePhoto();
     return;
   }
-
   if (document.querySelector('.overlay-modal.active')) return;
   if (e.key === 'ArrowRight' && pageFlip) pageFlip.flipNext();
   else if (e.key === 'ArrowLeft') goPrevPage();
@@ -1643,15 +813,10 @@ function downloadCurrentModalPhoto() {
   if (!currentModalPhoto) return;
   const ev = data.find(x => x.id === currentModalPhoto.eventId);
   if (!ev || !ev.photos || !ev.photos[currentModalPhoto.photoIndex]) return;
-  const item = ev.photos[currentModalPhoto.photoIndex];
-  const dlUrl = getOriginalDownloadUrl(item.url);
-
   const a = document.createElement('a');
-  a.href = dlUrl;
+  a.href = getOriginalDownloadUrl(ev.photos[currentModalPhoto.photoIndex].url);
   a.download = '';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
 }
 
 function startEditCaption() {
@@ -1661,13 +826,9 @@ function startEditCaption() {
   const input = document.getElementById('captionInput');
   input.value = (ev.photos[currentModalPhoto.photoIndex].note || '').trim();
   document.getElementById('captionEditForm').classList.add('active');
-  input.focus();
-  input.select();
+  input.focus(); input.select();
 }
-
-function cancelEditCaption() {
-  document.getElementById('captionEditForm').classList.remove('active');
-}
+function cancelEditCaption() { document.getElementById('captionEditForm').classList.remove('active'); }
 
 document.getElementById('captionEditForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -1675,59 +836,39 @@ document.getElementById('captionEditForm').addEventListener('submit', async (e) 
   const { eventId, photoIndex } = currentModalPhoto;
   const ev = data.find(x => x.id === eventId);
   if (!ev || !ev.photos[photoIndex]) return;
-
   const newNote = document.getElementById('captionInput').value.trim();
   cancelEditCaption();
   showLoading("Saving caption...", "Updating database");
-
   try {
-    const updatedPhotos = ev.photos.map((p, idx) =>
-      idx === photoIndex ? { ...p, note: newNote } : p
-    );
+    const updatedPhotos = ev.photos.map((p, idx) => idx === photoIndex ? { ...p, note: newNote } : p);
     await eventsCol.doc(eventId).update({ photos: updatedPhotos });
     ev.photos = updatedPhotos;
     renderModalPhoto(0);
-
-    const curPage = pageFlip ? pageFlip.getCurrentPageIndex() : 1;
     hideLoading();
-    buildBook(curPage);
-  } catch (err) {
-    hideLoading();
-    console.error(err);
-    alert("Could not save caption.\n\nDetails: " + err.message);
-  }
+    buildBook(pageFlip ? pageFlip.getCurrentPageIndex() : 1);
+  } catch (err) { hideLoading(); alert("Could not save caption.\n\nDetails: " + err.message); }
 });
 
-function deleteCurrentModalPhoto() {
-  if (!currentModalPhoto) return;
-  confirmDeletePhoto(currentModalPhoto.eventId, currentModalPhoto.photoIndex);
-}
-
+function deleteCurrentModalPhoto() { if (currentModalPhoto) confirmDeletePhoto(currentModalPhoto.eventId, currentModalPhoto.photoIndex); }
 function minimizePhoto() {
-  currentModalPhoto = null;
-  cancelEditCaption();
+  currentModalPhoto = null; cancelEditCaption();
   const vidEl = document.getElementById('modalVideo');
-  vidEl.pause();
-  vidEl.removeAttribute('src');
-  vidEl.load();
+  vidEl.pause(); vidEl.removeAttribute('src'); vidEl.load();
   document.getElementById('photoModal').classList.remove('active');
 }
 
-/* Initial Load from Firebase Firestore */
 async function initApp() {
   showLoading("Lumos... Opening Our Adventure Book", "Loading saved memories");
   try {
     const snapshot = await eventsCol.get();
     data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
   } catch (err) {
-    console.error("Error loading events:", err);
     alert("Could not connect to Firebase Firestore. Check your Firestore rules.\n\nDetails: " + err.message);
   } finally {
     hideLoading();
     buildBook(0);
   }
 }
-
 window.addEventListener('load', initApp);
 </script>
 </body>
